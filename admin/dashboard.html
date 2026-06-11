@@ -591,17 +591,21 @@
           <label>Email Address <span class="required">*</span></label>
           <div class="input-wrapper"><input type="email" id="userEmail" placeholder="email@greenrecyclers.com" required></div>
         </div>
+        <div class="form-group">
+          <label>Password <span class="required">*</span></label>
+          <div class="input-wrapper"><input type="password" id="userPassword" placeholder="Enter password (min 6 chars)" required></div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
           <div class="form-group">
             <label>Role <span class="required">*</span></label>
             <div class="input-wrapper">
-              <select id="userRole"><option value="">Select role</option><option>Operations Manager</option><option>Sales Lead</option><option>Sales Rep</option><option>Compliance Officer</option><option>Financial Analyst</option><option>Warehouse Lead</option><option>HR Coordinator</option></select>
+              <select id="userRole"><option value="">Select role</option><option value="HR">HR</option><option value="BD">Business Development</option><option value="COMPLIANCE">Compliance</option><option value="ACCOUNTS">Accounts</option><option value="OSCM">OSCM</option><option value="REFURB">Refurbishment</option></select>
             </div>
           </div>
           <div class="form-group">
             <label>Department <span class="required">*</span></label>
             <div class="input-wrapper">
-              <select id="userDept"><option value="">Select department</option><option>Operations</option><option>Sales</option><option>Finance</option><option>Compliance</option><option>Logistics</option><option>HR</option><option>IT</option></select>
+              <select id="userDept"><option value="">Select department</option><option value="HR">HR</option><option value="BD">Business Development</option><option value="COMPLIANCE">Compliance</option><option value="ACCOUNTS">Accounts</option><option value="OSCM">OSCM</option><option value="REFURB">Refurbishment</option></select>
             </div>
           </div>
         </div>
@@ -726,7 +730,7 @@
   <script>
     (function() {
       if (!sessionStorage.getItem('sa_session')) {
-        window.location.href = 'login.html';
+        window.location.href = '../login.html';
       }
     })();
   </script>

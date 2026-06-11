@@ -663,7 +663,7 @@ const BD = {
       BD.currentUser = BD.bdUsers.find(u => u.id === session.id);
     } else {
       const path = window.location.pathname;
-      if (!path.includes('login.html')) { window.location.href = 'login.html'; return; }
+      if (!path.includes('login.html')) { window.location.href = '../login.html'; return; }
     }
 
     if (BD.currentUser) {

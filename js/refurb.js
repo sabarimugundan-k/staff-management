@@ -935,7 +935,7 @@ const REF = {
     if (session) {
       REF.currentUser = REF.refUsers.find(u => u.id === session.id);
     } else {
-      if (!window.location.pathname.includes('login.html')) { window.location.href = 'login.html'; return; }
+      if (!window.location.pathname.includes('login.html')) { window.location.href = '../login.html'; return; }
     }
 
     if (REF.currentUser) {

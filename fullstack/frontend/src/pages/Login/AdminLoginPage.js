@@ -41,7 +41,7 @@ const AdminLoginPage = () => {
     setLoading(true);
     try {
       const userData = await login(email, password);
-      if (userData?.role !== 'SUPER_ADMIN' && userData?.role !== 'SUPPER_ADMIN') {
+      if (userData?.role !== 'SUPER_ADMIN') {
         setError('Access denied. Super Admin credentials required.');
         return;
       }

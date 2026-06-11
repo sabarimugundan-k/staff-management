@@ -34,8 +34,8 @@
     .alert-error { display:block; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }
     .alert-success { display:block; background:#f0fdfa; color:#0d7a3e; border:1px solid #bbf7d0; }
     .admin-link { margin-top:16px; text-align:center; }
-    .admin-link a { font-size:11px; color:#d1d5db; text-decoration:none; }
-    .admin-link a:hover { color:#9ca3af; }
+    .admin-link a { font-size:13px; color:#6b7280; text-decoration:none; font-weight:500; }
+    .admin-link a:hover { color:#0d7a3e; }
     footer { background:#111827; color:rgba(255,255,255,0.5); text-align:center; padding:20px; font-size:13px; }
   </style>
 </head>
@@ -84,9 +84,6 @@
         <p style="margin-top:4px">Authorized personnel only. All access is monitored.</p>
       </div>
 
-      <div class="admin-link">
-        <a href="admin/login.html">Administrator Access</a>
-      </div>
     </div>
   </div>
 
@@ -95,54 +92,59 @@
   </footer>
 
   <script>
+    var ROLE_CONFIG = {
+      SUPER_ADMIN: { url: 'admin/dashboard.html',  key: 'sa_session' },
+      HR:       { url: 'hr/dashboard.html',       key: 'hr_session' },
+      BD:       { url: 'bd/dashboard.html',       key: 'bd_session' },
+      COMPLIANCE: { url: 'compliance/dashboard.html', key: 'comp_session' },
+      ACCOUNTS: { url: 'accounts/dashboard.html',  key: 'acc_session' },
+      OSCM:     { url: 'oscm/dashboard.html',     key: 'oscm_session' },
+      REFURB:   { url: 'refurb/dashboard.html',    key: 'ref_session' },
+    };
+
     function handleLogin(e) {
       e.preventDefault();
       var email = document.getElementById('loginEmail').value.trim();
       var password = document.getElementById('loginPassword').value;
       var alert = document.getElementById('loginAlert');
 
-      if (email === 'admin@greenrecyclers.com') {
-        alert.className = 'alert alert-error';
-        alert.textContent = 'Invalid credentials. Please check your email and password.';
-        return false;
-      }
-
-      var users = [
-        { email: 'hr@greenrecyclers.com', pass: 'HR@Green2026', url: 'hr/dashboard.html', name: 'HR', key: 'hr_session' },
-        { email: 'sarah@greenrecyclers.com', pass: 'Sarah@123', url: 'bd/dashboard.html', name: 'Sarah', key: 'bd_session' },
-        { email: 'james@greenrecyclers.com', pass: 'James@123', url: 'bd/dashboard.html', name: 'James', key: 'bd_session' },
-        { email: 'emma@greenrecyclers.com', pass: 'Emma@123', url: 'bd/dashboard.html', name: 'Emma', key: 'bd_session' },
-        { email: 'michael@greenrecyclers.com', pass: 'Michael@123', url: 'bd/dashboard.html', name: 'Michael', key: 'bd_session' },
-        { email: 'sophia@greenrecyclers.com', pass: 'Sophia@123', url: 'bd/dashboard.html', name: 'Sophia', key: 'bd_session' },
-        { email: 'daniel@greenrecyclers.com', pass: 'Daniel@123', url: 'bd/dashboard.html', name: 'Daniel', key: 'bd_session' },
-        { email: 'olivia@greenrecyclers.com', pass: 'Olivia@123', url: 'bd/dashboard.html', name: 'Olivia', key: 'bd_session' },
-        { email: 'william@greenrecyclers.com', pass: 'William@123', url: 'bd/dashboard.html', name: 'William', key: 'bd_session' },
-        { email: 'carol@greenrecyclers.com', pass: 'Carol@123', url: 'compliance/dashboard.html', name: 'Carol', key: 'comp_session' },
-        { email: 'robert@greenrecyclers.com', pass: 'Robert@123', url: 'compliance/dashboard.html', name: 'Robert', key: 'comp_session' },
-        { email: 'david@greenrecyclers.com', pass: 'David@123', url: 'accounts/dashboard.html', name: 'David', key: 'acc_session' },
-        { email: 'alice@greenrecyclers.com', pass: 'Alice@123', url: 'oscm/dashboard.html', name: 'Alice', key: 'oscm_session' },
-        { email: 'ref@greenrecyclers.com', pass: 'Ref@Green2026', url: 'refurb/dashboard.html', name: 'Michael Chen', key: 'ref_session' }
-      ];
-
-      var user = users.find(function(u) { return u.email === email && u.pass === password; });
-      if (user) {
-        sessionStorage.setItem(user.key, JSON.stringify({ email: email, name: user.name }));
-        window.location.href = user.url;
-        return false;
-      }
-
-      if (email && password) {
-        alert.className = 'alert alert-error';
-        alert.textContent = 'Invalid email or password. Please try again.';
-      } else {
+      if (!email || !password) {
         alert.className = 'alert alert-error';
         alert.textContent = 'Please enter your email and password.';
+        return false;
       }
-      return false;
-    }
 
-    if (sessionStorage.getItem('emp_session')) {
-      sessionStorage.removeItem('emp_session');
+      fetch('/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password }),
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res.success) {
+          alert.className = 'alert alert-error';
+          alert.textContent = res.message || 'Invalid email or password. Please try again.';
+          return;
+        }
+        var userData = res.data.user || res.data;
+        var cfg = ROLE_CONFIG[userData.role];
+        if (!cfg) {
+          alert.className = 'alert alert-error';
+          alert.textContent = 'Access denied. Contact your administrator.';
+          return;
+        }
+        sessionStorage.setItem(cfg.key, JSON.stringify({
+          email: userData.email,
+          name: userData.name,
+        }));
+        window.location.href = cfg.url;
+      })
+      .catch(function() {
+        alert.className = 'alert alert-error';
+        alert.textContent = 'Cannot connect to server. Please try again later.';
+      });
+
+      return false;
     }
   </script>
 </body>

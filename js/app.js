@@ -360,6 +360,8 @@ const App = {
     document.getElementById('userId').value = isEdit ? user.id : '';
     document.getElementById('userName').value = isEdit ? user.name : '';
     document.getElementById('userEmail').value = isEdit ? user.email : '';
+    document.getElementById('userPassword').value = '';
+    document.getElementById('userPassword').required = !isEdit;
     document.getElementById('userRole').value = isEdit ? user.role : '';
     document.getElementById('userDept').value = isEdit ? user.department : '';
     document.getElementById('userPhone').value = isEdit ? user.phone : '';
@@ -373,18 +375,49 @@ const App = {
     const id = document.getElementById('userId').value;
     const name = document.getElementById('userName').value.trim();
     const email = document.getElementById('userEmail').value.trim();
+    const password = document.getElementById('userPassword').value;
     const role = document.getElementById('userRole').value;
     const department = document.getElementById('userDept').value;
     const phone = document.getElementById('userPhone').value.trim();
     const status = document.getElementById('userStatus').value;
     if (!name || !email || !role || !department) { App.notify.error('Please fill in all required fields'); return; }
-    if (id) {
+    if (!id && (!password || password.length < 6)) { App.notify.error('Password is required (min 6 characters)'); return; }
+
+    if (!id) {
+      var token = sessionStorage.getItem('sa_token');
+      if (token) {
+        fetch('/api/v1/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({
+            employeeId: email.split('@')[0].toUpperCase(),
+            name: name,
+            email: email,
+            password: password,
+            role: role,
+            phone: phone,
+          }),
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (res.success) {
+            App.notify.success('User created in system successfully');
+          } else {
+            App.notify.error(res.message || 'Failed to create user in system');
+          }
+        })
+        .catch(function() {
+          App.notify.error('Cannot connect to server. User saved locally only.');
+        });
+      } else {
+        App.notify.warning('No API token. User saved locally only.');
+      }
+      App.data.users.push({ id: App.data.users.length + 1, name, email, password, role, department, status, avatar: name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase(), joined: new Date().toISOString().split('T')[0], phone });
+      App.notify.success(`User ${name} created successfully`);
+    } else {
       const u = App.data.users.find(u => u.id === parseInt(id));
       if (u) { Object.assign(u, { name, email, role, department, phone, status }); u.avatar = name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase(); }
       App.notify.success(`User ${name} updated successfully`);
-    } else {
-      App.data.users.push({ id: App.data.users.length + 1, name, email, role, department, status, avatar: name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase(), joined: new Date().toISOString().split('T')[0], phone });
-      App.notify.success(`User ${name} created successfully`);
     }
     App.closeUserModal();
     App.renderUsers();
@@ -744,7 +777,7 @@ const App = {
     } else {
       const path = window.location.pathname;
       if (!path.includes('login.html')) {
-        window.location.href = 'login.html';
+        window.location.href = '../login.html';
         return;
       }
     }

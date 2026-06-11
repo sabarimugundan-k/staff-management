@@ -7,7 +7,6 @@ import ProtectedRoute from './components/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
 
 const LoginPage = lazy(() => import('./pages/Login/LoginPage'));
-const AdminLoginPage = lazy(() => import('./pages/Login/AdminLoginPage'));
 const UnauthorizedPage = lazy(() => import('./pages/Login/UnauthorizedPage'));
 
 const SuperAdminDashboard = lazy(() => import('./pages/SuperAdmin/Dashboard'));
@@ -86,7 +85,6 @@ const AppContent = () => (
   <Suspense fallback={<LoadingFallback />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       <Route element={<ProtectedRoute />}>

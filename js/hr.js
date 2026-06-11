@@ -493,7 +493,7 @@ const HR = {
       HR.currentUser = session;
     } else {
       const path = window.location.pathname;
-      if (!path.includes('login.html')) { window.location.href = 'login.html'; return; }
+      if (!path.includes('login.html')) { window.location.href = '../login.html'; return; }
     }
 
     document.querySelectorAll('.admin-name').forEach(el => { if (HR.currentUser) el.textContent = HR.currentUser.name; });

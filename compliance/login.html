@@ -3,119 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Compliance · Green Era Recyclers</title>
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f59e0b'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-weight='bold'>CP</text></svg>">
+  <title>Redirecting · Green Era Recyclers</title>
   <style>
-    body { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: 'Inter', sans-serif; }
-    .cp-login-card { background: white; border-radius: 20px; padding: 48px 40px; max-width: 420px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,0.08); }
-    .cp-logo { text-align: center; margin-bottom: 32px; }
-    .cp-logo .icon { width: 72px; height: 72px; background: linear-gradient(135deg, #f59e0b, #d97706); border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
-    .cp-logo .icon svg { width: 36px; height: 36px; fill: white; }
-    .cp-logo h1 { font-size: 22px; font-weight: 800; color: #1a1a2e; }
-    .cp-logo p { font-size: 13px; color: #64748b; margin-top: 4px; }
-    .cp-logo .badge { display: inline-block; background: rgba(245,158,11,0.1); color: #d97706; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 6px; margin-top: 8px; }
-    .cp-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; height: 48px; font-size: 15px; font-weight: 600; border: none; border-radius: 10px; width: 100%; cursor: pointer; transition: all 0.3s; }
-    .cp-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(245,158,11,0.3); }
-    .cp-alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
-    .cp-alert.error { display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-    .cp-footer { text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #f1f5f9; font-size: 12px; color: #94a3b8; }
-    .cp-footer a { color: #64748b; text-decoration: none; }
-    .cp-footer a:hover { color: #d97706; }
-    .user-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .user-row .user-card { flex: 1; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.15s; }
-    .user-row .user-card:hover { border-color: #f59e0b; background: #fffbeb; }
-    .user-row .user-card.selected { border-color: #f59e0b; background: #fef3c7; }
-    .user-card .uc-name { font-weight: 600; font-size: 14px; color: #1f2937; }
-    .user-card .uc-role { font-size: 11px; color: #9ca3af; }
+    body { font-family: Inter, sans-serif; background: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+    .card { background: white; border-radius: 16px; padding: 40px 32px; max-width: 400px; width: 100%; box-shadow: 0 4px 24px rgba(0,0,0,0.06); text-align: center; }
+    .card h1 { font-size: 22px; color: #1f2937; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+    .card a { display: inline-block; padding: 12px 24px; background: linear-gradient(135deg,#0d7a3e,#059669); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; }
+    .spinner { width: 40px; height: 40px; border: 4px solid #e5e7eb; border-top-color: #0d7a3e; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div class="cp-login-card">
-    <div class="cp-logo">
-      <div class="icon">
-        <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-      </div>
-      <h1>Compliance Portal</h1>
-      <p>Green Era Recyclers · Task & KPI Monitoring</p>
-      <div class="badge">🔒 Compliance Officers Only</div>
-    </div>
-
-    <div id="cpAlert" class="cp-alert"></div>
-
-    <div class="user-row">
-      <div class="user-card" onclick="selectUser('carol@greenrecyclers.com')">
-        <div class="uc-name">Carol Davis</div>
-        <div class="uc-role">Compliance Officer</div>
-      </div>
-      <div class="user-card" onclick="selectUser('robert@greenrecyclers.com')">
-        <div class="uc-name">Robert Chen</div>
-        <div class="uc-role">Compliance Officer</div>
-      </div>
-    </div>
-
-    <form onsubmit="return handleCpLogin(event)">
-      <div class="form-group">
-        <label>Email</label>
-        <div class="input-wrapper no-icon">
-          <input type="email" id="cpEmail" placeholder="compliance@greenrecyclers.com" required>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Password</label>
-        <div class="input-wrapper no-icon">
-          <input type="password" id="cpPassword" placeholder="Enter password" required>
-        </div>
-      </div>
-      <button type="submit" class="cp-btn">Access Compliance Dashboard</button>
-    </form>
-
-    <div class="cp-footer">
-      <p>🔐 Task Monitoring · Evidence Upload · KPI Status</p>
-      <p style="margin-top:8px"><a href="../index.html">← Back to Public Portal</a></p>
-    </div>
+  <div class="card">
+    <div class="spinner"></div>
+    <h1>Redirecting to Employee Portal</h1>
+    <p>Individual role logins have been consolidated. Please use the Employee Portal to sign in.</p>
+    <a href="../login.html">Go to Employee Portal</a>
   </div>
-
-  <script>
-    function selectUser(email) {
-      document.getElementById('cpEmail').value = email;
-      const passwords = { 'carol@greenrecyclers.com': 'Carol@123', 'robert@greenrecyclers.com': 'Robert@123' };
-      document.getElementById('cpPassword').value = passwords[email] || '';
-      document.querySelectorAll('.user-card').forEach(c => c.classList.remove('selected'));
-      event.currentTarget.classList.add('selected');
-    }
-
-    function handleCpLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('cpEmail').value.trim();
-      const password = document.getElementById('cpPassword').value;
-      const alert = document.getElementById('cpAlert');
-
-      const users = [
-        { email: 'carol@greenrecyclers.com', pw: 'Carol@123', name: 'Carol Davis' },
-        { email: 'robert@greenrecyclers.com', pw: 'Robert@123', name: 'Robert Chen' },
-      ];
-
-      const user = users.find(u => u.email === email && u.pw === password);
-      if (user) {
-        sessionStorage.setItem('comp_session', JSON.stringify({
-          id: email === 'carol@greenrecyclers.com' ? 'CMP001' : 'CMP002',
-          name: user.name,
-          email: user.email,
-          role: 'Compliance Officer',
-        }));
-        window.location.href = 'dashboard.html';
-        return false;
-      }
-
-      alert.className = 'cp-alert error';
-      alert.textContent = '❌ Invalid credentials. Compliance department access only.';
-      return false;
-    }
-
-    if (sessionStorage.getItem('comp_session')) {
-      window.location.href = 'dashboard.html';
-    }
-  </script>
+  <script>window.location.href = '../login.html';</script>
 </body>
 </html>

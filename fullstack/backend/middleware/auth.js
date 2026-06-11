@@ -16,7 +16,7 @@ const authenticate = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid token. User not found.' });
     }
 
-    if (!user.isActive) {
+    if (user.status === 'inactive') {
       return res.status(401).json({ success: false, message: 'Account deactivated. Contact admin.' });
     }
 

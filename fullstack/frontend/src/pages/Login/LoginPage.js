@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Card,
@@ -9,7 +9,6 @@ import {
   Typography,
   Alert,
   CircularProgress,
-  Link,
   Container,
   InputAdornment,
   IconButton,
@@ -174,16 +173,7 @@ const LoginPage = () => {
                 {loading ? <CircularProgress size={24} sx={{ color: '#fff' }} /> : 'Sign In'}
               </Button>
             </Box>
-            <Box sx={{ mt: 3, textAlign: 'center' }}>
-              <Link
-                component={RouterLink}
-                to="/admin/login"
-                variant="caption"
-                sx={{ color: 'text.disabled', '&:hover': { color: 'text.secondary' } }}
-              >
-                Super Admin Login
-              </Link>
-            </Box>
+
           </CardContent>
         </Card>
       </Container>
