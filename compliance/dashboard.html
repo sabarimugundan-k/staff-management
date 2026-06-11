@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compliance · Green Era Recyclers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f59e0b'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-weight='bold'>CP</text></svg>">
+  <script src="../js/compliance.js" defer></script>
+</head>
+<body>
+  <div id="notifContainer" class="notif-container"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
+        <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <h2>Green Era</h2>
+        <span>Compliance</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> Compliance Dashboard
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Tasks</div>
+        <div class="nav-item" data-page="tasks">
+          <span class="nav-icon">📋</span> All Tasks
+          <span class="nav-badge warning" id="pendingBadge">0</span>
+        </div>
+        <div class="nav-item" data-page="department">
+          <span class="nav-icon">🏢</span> Department Verification
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Monitoring</div>
+        <div class="nav-item" data-page="waste">
+          <span class="nav-icon">♻️</span> Waste Intake Monitoring
+        </div>
+        <div class="nav-item" data-page="kpi">
+          <span class="nav-icon">🎯</span> KPI Status Monitoring
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><span class="admin-avatar-initials">CD</span></div>
+        <div class="admin-info">
+          <div class="admin-name">Compliance Officer</div>
+          <div class="admin-role">Compliance</div>
+        </div>
+        <button class="admin-logout" title="Logout">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2 id="pageTitle" style="font-size:18px;font-weight:700;color:#1a1a2e">Compliance Dashboard</h2>
+      </div>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search tasks..." onkeyup="if(event.key==='Enter')COMP.notify.info('Searching: '+this.value)">
+      </div>
+      <div class="header-right">
+        <button class="header-btn">🔔 <span class="notif-count">0</span></button>
+        <button class="header-btn" onclick="COMP.renderCurrentPage()">🔄</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- ======================== -->
+      <!-- DASHBOARD -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Compliance Dashboard</h1>
+            <div class="breadcrumb">Compliance / Dashboard</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Monitor tasks, department activity, waste intake, and KPI compliance</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="COMP.renderDashboard()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- Task Status Cards -->
+        <div class="stats-grid">
+          <div class="stat-card" onclick="COMP.filterTasks('open')" style="cursor:pointer;border-left:4px solid #2563eb">
+            <div class="stat-card-header"><div class="stat-card-title">Open Tasks</div><div class="stat-card-icon blue">📋</div></div>
+            <div class="stat-card-value" id="compOpenTasks">0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Click to view</span></div>
+          </div>
+          <div class="stat-card" onclick="COMP.filterTasks('pending')" style="cursor:pointer;border-left:4px solid #f59e0b">
+            <div class="stat-card-header"><div class="stat-card-title">Pending Tasks</div><div class="stat-card-icon yellow">⏳</div></div>
+            <div class="stat-card-value" id="compPendingTasks">0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Click to view</span></div>
+          </div>
+          <div class="stat-card" onclick="COMP.filterTasks('completed')" style="cursor:pointer;border-left:4px solid #16a34a">
+            <div class="stat-card-header"><div class="stat-card-title">Completed Tasks</div><div class="stat-card-icon green">✓</div></div>
+            <div class="stat-card-value" id="compCompletedTasks">0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Click to view</span></div>
+          </div>
+          <div class="stat-card" onclick="COMP.filterTasks('overdue')" style="cursor:pointer;border-left:4px solid #dc2626">
+            <div class="stat-card-header"><div class="stat-card-title">Overdue Tasks</div><div class="stat-card-icon red">⚠</div></div>
+            <div class="stat-card-value" id="compOverdueTasks">0</div>
+            <div class="stat-card-change down"><span class="stat-card-sub">Click to view</span></div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Task Status Distribution</div></div>
+            <div class="chart-container"><canvas id="compTaskStatusChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Waste Intake Trend (Monthly)</div></div>
+            <div class="chart-container"><canvas id="compWasteTrendChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- KPIs + Info -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">KPI Compliance Status</div></div>
+            <div class="chart-container"><canvas id="compKpiChart"></canvas></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">🏢 Department Activity Status</div>
+              <button class="info-card-link" onclick="COMP.navigate('department')">Details →</button>
+            </div>
+            <div id="compDeptActivity"></div>
+          </div>
+        </div>
+
+        <!-- Widgets Row -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">♻️ Waste Intake Summary</div>
+              <button class="info-card-link" onclick="COMP.navigate('waste')">Details →</button>
+            </div>
+            <div id="compWasteSummary"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">🎯 KPI Compliance Status</div>
+              <button class="info-card-link" onclick="COMP.navigate('kpi')">Details →</button>
+            </div>
+            <div id="compKpiSummary"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">📋 Quick Actions</div>
+            </div>
+            <div style="padding:8px 0">
+              <button class="btn btn-primary btn-sm btn-block mb-1" onclick="COMP.filterTasks('pending')" style="justify-content:flex-start">⏳ Review Pending Tasks</button>
+              <button class="btn btn-warning btn-sm btn-block mb-1" onclick="COMP.filterTasks('overdue')" style="justify-content:flex-start">⚠ Check Overdue Tasks</button>
+              <button class="btn btn-secondary btn-sm btn-block" onclick="COMP.navigate('waste')" style="justify-content:flex-start">♻️ View Waste Intake</button>
+              <button class="btn btn-secondary btn-sm btn-block mt-1" onclick="COMP.navigate('kpi')" style="justify-content:flex-start">🎯 View KPI Status</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- TASKS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-tasks" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Compliance Tasks</h1>
+            <div class="breadcrumb">Compliance / <a href="#" onclick="COMP.navigate('dashboard')">Dashboard</a> / Tasks</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Review, verify, upload evidence, and close compliance tasks</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <label>Filter:</label>
+          <select onchange="COMP.renderTasks(this.value)">
+            <option value="">All Tasks</option>
+            <option value="open">Open Tasks</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+            <option value="overdue">Overdue</option>
+          </select>
+          <label>Department:</label>
+          <select><option>All</option><option>Compliance</option><option>Operations</option><option>Logistics</option><option>IT</option></select>
+          <label>Priority:</label>
+          <select><option>All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Task ID</th><th>Name</th><th>Department</th><th>Assignee</th><th>Due</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="compTasksTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="compTasksCount">0</strong> tasks</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- DEPARTMENT VERIFICATION -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-department" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Department Verification</h1>
+            <div class="breadcrumb">Compliance / <a href="#" onclick="COMP.navigate('dashboard')">Dashboard</a> / Department Verification</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Monitor department task completion and compliance activity</p>
+          </div>
+        </div>
+        <div class="dept-grid" id="compDeptGrid"></div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- WASTE INTAKE MONITORING -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-waste" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Waste Intake Monitoring</h1>
+            <div class="breadcrumb">Compliance / <a href="#" onclick="COMP.navigate('dashboard')">Dashboard</a> / Waste Intake</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Monitor waste intake by category, processing rates, and recycling performance</p>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="wasteTotalReceived" style="font-size:24px">0</div><div style="font-size:12px;color:var(--gray-500)">Total Received (tons)</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="wasteTotalProcessed" style="font-size:24px">0</div><div style="font-size:12px;color:var(--gray-500)">Total Processed</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="wasteTotalRecycled" style="font-size:24px">0</div><div style="font-size:12px;color:var(--gray-500)">Total Recycled</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="wasteRecycleRate" style="font-size:24px">0%</div><div style="font-size:12px;color:var(--gray-500)">Recycling Rate</div></div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Latest Month Category Breakdown</div></div>
+            <div class="chart-container"><canvas id="compWasteCategoryChart"></canvas></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header"><div class="info-card-title">📋 Monthly Details</div></div>
+            <div id="compWasteDetails"></div>
+          </div>
+        </div>
+
+        <div class="table-container mt-2">
+          <table class="data-table">
+            <thead><tr><th>Month</th><th>Category</th><th>Received</th><th>Processed</th><th>Recycled</th><th>Rate</th></tr></thead>
+            <tbody id="compWasteTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- KPI STATUS MONITORING -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-kpi" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>KPI Status Monitoring</h1>
+            <div class="breadcrumb">Compliance / <a href="#" onclick="COMP.navigate('dashboard')">Dashboard</a> / KPI Status</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Monitor company-wide KPI achievement and compliance status</p>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">KPI Achievement Overview</div></div>
+            <div class="chart-container"><canvas id="compKPIStatChart"></canvas></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header"><div class="info-card-title">📊 Performance Summary</div></div>
+            <div id="compKPIDetail"></div>
+          </div>
+        </div>
+
+        <div class="table-container mt-2">
+          <table class="data-table">
+            <thead><tr><th>KPI Name</th><th>Department</th><th>Progress</th><th>Bar</th><th>Status</th><th>Variance</th></tr></thead>
+            <tbody id="compKPITableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="compKPICount">0</strong> KPIs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK DETAIL MODAL -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Task Details</h3>
+        <button class="modal-close" onclick="COMP.closeTaskModal()">✕</button>
+      </div>
+      <div class="modal-body" id="taskModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="COMP.closeTaskModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVIDENCE UPLOAD MODAL -->
+  <div class="modal-overlay" id="evidenceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="evModalTitle">Upload Evidence</h3>
+        <button class="modal-close" onclick="COMP.closeEvidenceModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="evTaskId">
+        <div class="form-group">
+          <label>File / Document Name <span class="required">*</span></label>
+          <div class="input-wrapper no-icon"><input type="text" id="evName" placeholder="e.g. Inspection_Report_Q2"></div>
+        </div>
+        <div class="form-group">
+          <label>Evidence Type</label>
+          <div class="input-wrapper no-icon">
+            <select id="evType">
+              <option value="Document">Document (.docx)</option>
+              <option value="PDF">PDF (.pdf)</option>
+              <option value="Image">Image (.jpg/.png)</option>
+              <option value="Report">Report (.xlsx/.csv)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <div class="input-wrapper no-icon"><textarea id="evNotes" rows="2" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Additional notes about this evidence..."></textarea></div>
+        </div>
+        <div style="background:#f9fafb;border:2px dashed #d1d5db;border-radius:12px;padding:24px;text-align:center;margin-top:16px">
+          <div style="font-size:32px;margin-bottom:8px">📎</div>
+          <p style="font-size:14px;color:var(--gray-500)">Drag & drop files here or click to browse</p>
+          <p style="font-size:12px;color:var(--gray-400);margin-top:4px">Supports: Images, PDFs, Documents, Reports</p>
+          <button class="btn btn-secondary btn-sm mt-1" onclick="COMP.notify.info('File browser would open here')">Browse Files</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="COMP.closeEvidenceModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="COMP.saveEvidence()">Upload Evidence</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      if (!sessionStorage.getItem('comp_session')) {
+        window.location.href = 'login.html';
+      }
+    })();
+  </script>
+</body>
+</html>

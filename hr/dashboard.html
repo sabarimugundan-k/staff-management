@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR · Green Era Recyclers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2306b6d4'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='16' font-weight='bold'>HR</text></svg>">
+  <script src="../js/hr.js" defer></script>
+</head>
+<body>
+  <div id="notifContainer" class="notif-container"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" style="background:#06b6d4">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <h2>Green Era</h2>
+        <span>HR Management</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> HR Dashboard
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Employees</div>
+        <div class="nav-item" data-page="employees">
+          <span class="nav-icon">📋</span> Employee Directory
+        </div>
+        <div class="nav-item" data-page="profiles">
+          <span class="nav-icon">👤</span> Employee Profiles
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Organization</div>
+        <div class="nav-item" data-page="departments">
+          <span class="nav-icon">🏢</span> Department Information
+        </div>
+        <div class="nav-item" data-page="kpi">
+          <span class="nav-icon">🎯</span> KPI Monitoring
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Reports & Training</div>
+        <div class="nav-item" data-page="performance">
+          <span class="nav-icon">📈</span> Performance Reports
+        </div>
+        <div class="nav-item" data-page="training">
+          <span class="nav-icon">📚</span> Training Records
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar" style="background:#06b6d4"><span class="admin-avatar-initials">GK</span></div>
+        <div class="admin-info">
+          <div class="admin-name">Grace Kim</div>
+          <div class="admin-role">HR Manager</div>
+        </div>
+        <button class="admin-logout" title="Logout">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2 id="pageTitle" style="font-size:18px;font-weight:700;color:#164e63">HR Dashboard</h2>
+      </div>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search employees..." id="globalSearch" onkeyup="if(event.key==='Enter')HR.notify.info('Search: '+this.value)">
+      </div>
+      <div class="header-right">
+        <button class="header-btn" onclick="HR.notify.info('No new HR notifications')">🔔 <span class="notif-count">0</span></button>
+        <button class="header-btn" onclick="HR.notify.success('Dashboard refreshed')">🔄</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- ======================== -->
+      <!-- HR DASHBOARD PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>HR Executive Dashboard</h1>
+            <div class="breadcrumb">HR / Dashboard</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Employee information, responsibilities, and KPI performance monitoring</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="HR.notify.success('Dashboard report exported')">📥 Export</button>
+            <button class="btn btn-secondary btn-sm" onclick="HR.renderDashboard()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Total Employees</div>
+              <div class="stat-card-icon cyan" style="background:#ecfeff;color:#06b6d4">👥</div>
+            </div>
+            <div class="stat-card-value" id="hrTotalEmployees">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Across all departments</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Active Employees</div>
+              <div class="stat-card-icon green">✓</div>
+            </div>
+            <div class="stat-card-value" id="hrActiveEmployees">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Currently employed</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Departments</div>
+              <div class="stat-card-icon blue">🏢</div>
+            </div>
+            <div class="stat-card-value" id="hrDepartments">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Active departments</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Avg KPI Achievement</div>
+              <div class="stat-card-icon yellow">🎯</div>
+            </div>
+            <div class="stat-card-value" id="hrAvgKpi">0%</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Company-wide average</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Training Completed</div>
+              <div class="stat-card-icon purple">📚</div>
+            </div>
+            <div class="stat-card-value" id="hrTrainingCompleted">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Certifications earned</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Tasks (Future)</div>
+              <div class="stat-card-icon" style="background:#f5f3ff;color:#7c3aed">📝</div>
+            </div>
+            <div class="stat-card-value">--</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Module ready for task assignment</span></div>
+          </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Department Distribution</div>
+              <div class="chart-card-actions"><select><option>Headcount</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="hrDeptDistChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">KPI Achievement by Department</div>
+              <div class="chart-card-actions"><select><option>% Score</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="hrKpiAchievementChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2 + Employee Status -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Employee Status</div>
+            </div>
+            <div class="chart-container-sm"><canvas id="hrEmployeeStatusChart"></canvas></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">Department Performance</div>
+              <button class="info-card-link" onclick="HR.navigate('departments')">View All →</button>
+            </div>
+            <div id="hrDeptPerfList"></div>
+          </div>
+        </div>
+
+        <!-- Info Row -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">🏆 Top Performers</div>
+              <button class="info-card-link" onclick="HR.navigate('kpi')">View All →</button>
+            </div>
+            <div id="hrTopPerformers"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">⚠ Low Performers</div>
+              <button class="info-card-link" onclick="HR.navigate('performance')">View Reports →</button>
+            </div>
+            <div id="hrLowPerformers"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">🔧 Future: Task Assignment</div>
+            </div>
+            <div style="padding:20px;text-align:center;color:var(--gray-400)">
+              <div style="font-size:36px;margin-bottom:8px">📋</div>
+              <p style="font-size:14px">Task assignment module is prepared for future integration.</p>
+              <p style="font-size:13px;margin-top:4px">Supports task creation, assignment tracking, and deadline management.</p>
+              <button class="btn btn-secondary btn-sm mt-2" onclick="HR.notify.info('Task assignment module ready for activation')">Learn More</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- EMPLOYEE DIRECTORY -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-employees" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Employee Directory</h1>
+            <div class="breadcrumb">HR / <a href="#" onclick="HR.navigate('dashboard')">Dashboard</a> / Employee Directory</div>
+          </div>
+          <div class="header-actions">
+            <input type="text" placeholder="Search by name or ID..." style="padding:8px 14px;border:2px solid var(--gray-200);border-radius:8px;font-size:13px" onkeyup="HR.renderEmployeeDirectory()">
+            <select style="padding:8px 14px;border:2px solid var(--gray-200);border-radius:8px;font-size:13px">
+              <option>All Departments</option><option>Operations</option><option>Sales</option><option>Finance</option><option>Compliance</option><option>Logistics</option><option>HR</option><option>IT</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Employee</th><th>Department</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody id="empDirTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="empDirCount">0</strong> employees</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- EMPLOYEE PROFILES -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-profiles" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Employee Profiles</h1>
+            <div class="breadcrumb">HR / <a href="#" onclick="HR.navigate('dashboard')">Dashboard</a> / Employee Profiles</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">View detailed profiles with roles, responsibilities, KPI assignments, and training records</p>
+          </div>
+        </div>
+        <div class="dept-grid" id="profilesGrid" style="grid-template-columns:repeat(auto-fill,minmax(380px,1fr))"></div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- DEPARTMENT INFORMATION -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-departments" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Department Information</h1>
+            <div class="breadcrumb">HR / <a href="#" onclick="HR.navigate('dashboard')">Dashboard</a> / Departments</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Department details, team composition, budgets, and performance metrics</p>
+          </div>
+        </div>
+        <div class="dept-grid" id="deptInfoGrid"></div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- KPI MONITORING -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-kpi" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>KPI Monitoring</h1>
+            <div class="breadcrumb">HR / <a href="#" onclick="HR.navigate('dashboard')">Dashboard</a> / KPI Monitoring</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Track employee KPI performance, achievement rates, and identify at-risk metrics</p>
+          </div>
+        </div>
+
+        <div id="kpiAchieveSummary" class="mb-3"></div>
+
+        <div class="filter-bar">
+          <label>Department:</label>
+          <select><option>All</option><option>Operations</option><option>Sales</option><option>Finance</option><option>Compliance</option><option>Logistics</option><option>HR</option></select>
+          <label>Status:</label>
+          <select><option>All</option><option>On Track</option><option>At Risk</option></select>
+          <button class="btn-secondary btn-sm" onclick="HR.renderKPIMonitoring()">Apply</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Employee</th><th>Department</th><th>KPI</th><th>Progress</th><th>Bar</th><th>Status</th></tr></thead>
+            <tbody id="kpiMonitorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- PERFORMANCE REPORTS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-performance" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Performance Reports</h1>
+            <div class="breadcrumb">HR / <a href="#" onclick="HR.navigate('dashboard')">Dashboard</a> / Performance Reports</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Generate and review employee and department performance reports</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="HR.notify.info('Custom report builder opened')">📝 Custom Report</button>
+          </div>
+        </div>
+        <div class="report-grid" id="perfReportGrid"></div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- TRAINING RECORDS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-training" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Training Records</h1>
+            <div class="breadcrumb">HR / <a href="#" onclick="HR.navigate('dashboard')">Dashboard</a> / Training Records</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Manage employee training, certifications, and professional development</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="HR.notify.info('Training record creation form opened')">➕ Add Training Record</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card" style="padding:16px;text-align:center"><div style="font-size:28px;font-weight:800;color:var(--primary)" id="trainingTotal">0</div><div style="font-size:13px;color:var(--gray-500)">Total Records</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div style="font-size:28px;font-weight:800;color:var(--success)" id="trainingCompleted">0</div><div style="font-size:13px;color:var(--gray-500)">Completed</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div style="font-size:28px;font-weight:800;color:var(--info)" id="trainingInProgress">0</div><div style="font-size:13px;color:var(--gray-500)">In Progress</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div style="font-size:28px;font-weight:800;color:var(--accent)" id="trainingPending">0</div><div style="font-size:13px;color:var(--gray-500)">Pending</div></div>
+        </div>
+
+        <div class="table-container mt-2">
+          <table class="data-table">
+            <thead><tr><th>Employee</th><th>Course</th><th>Provider</th><th>Date</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="trainingTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="trainingCount">0</strong> training records</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEE PROFILE MODAL -->
+  <div class="modal-overlay" id="empModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="empModalTitle">Employee Profile</h3>
+        <button class="modal-close" onclick="HR.closeEmpModal()">✕</button>
+      </div>
+      <div class="modal-body" id="empProfileBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="HR.notify.info('Profile export feature coming soon')">📥 Export Profile</button>
+        <button class="btn btn-primary" onclick="HR.closeEmpModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      if (!sessionStorage.getItem('hr_session')) {
+        window.location.href = 'login.html';
+      }
+    })();
+  </script>
+</body>
+</html>

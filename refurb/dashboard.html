@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refurb · Green Era Recyclers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d9488'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='12' font-weight='bold'>RF</text></svg>">
+  <script src="../js/refurb.js" defer></script>
+</head>
+<body>
+  <div id="notifContainer" class="notif-container"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" style="background:linear-gradient(135deg,#0d9488,#0f766e)">
+        <svg viewBox="0 0 24 24"><path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5c-.49 0-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <h2>Green Era</h2>
+        <span>Refurbishment</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Dashboard</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> Refurb Dashboard
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Operations</div>
+        <div class="nav-item" data-page="intake">
+          <span class="nav-icon">📥</span> Device Intake
+        </div>
+        <div class="nav-item" data-page="testing">
+          <span class="nav-icon">🔬</span> Testing Records
+        </div>
+        <div class="nav-item" data-page="repairs">
+          <span class="nav-icon">🔧</span> Repair Tracking
+        </div>
+        <div class="nav-item" data-page="quality">
+          <span class="nav-icon">✅</span> Quality Inspection
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Inventory &amp; Sales</div>
+        <div class="nav-item" data-page="inventory">
+          <span class="nav-icon">📋</span> Refurb Inventory
+        </div>
+        <div class="nav-item" data-page="resale">
+          <span class="nav-icon">💰</span> Resale Tracking
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Reports</div>
+        <div class="nav-item" data-page="reports">
+          <span class="nav-icon">📈</span> Reports
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar" style="background:linear-gradient(135deg,#0d9488,#0f766e)"><span class="admin-avatar-initials">MC</span></div>
+        <div class="admin-info">
+          <div class="admin-name">Michael Chen</div>
+          <div class="admin-role">Refurbishment Manager</div>
+        </div>
+        <button class="admin-logout" title="Logout">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2 id="pageTitle" style="font-size:18px;font-weight:700">Refurb Dashboard</h2>
+      </div>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search devices..." onkeyup="if(event.key==='Enter')REF.notify.info('Search: '+this.value)">
+      </div>
+      <div class="header-right">
+        <button class="header-btn">🔔 <span class="notif-count">0</span></button>
+        <button class="header-btn" onclick="REF.renderCurrentPage()">🔄</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- DASHBOARD -->
+      <div class="page-section" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Refurbishment Dashboard</h1>
+            <div class="breadcrumb">Refurb / Dashboard</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Device intake, testing, repairs, quality control, and resale operations</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="REF.openDeviceModal(null)">+ New Device</button>
+            <button class="btn btn-secondary btn-sm" onclick="REF.renderDashboard()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="border-left:4px solid #0d9488">
+            <div class="stat-card-header"><div class="stat-card-title">Devices Received</div><div class="stat-card-icon" style="background:#f0fdfa;color:#0d9488">📥</div></div>
+            <div class="stat-card-value" id="refDevicesReceived">0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Awaiting processing</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #16a34a">
+            <div class="stat-card-header"><div class="stat-card-title">Devices Refurbished</div><div class="stat-card-icon green">✓</div></div>
+            <div class="stat-card-value" id="refDevicesRefurbished">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Completed</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #dc2626">
+            <div class="stat-card-header"><div class="stat-card-title">Devices Rejected</div><div class="stat-card-icon" style="background:#fef2f2;color:#dc2626">✗</div></div>
+            <div class="stat-card-value" id="refDevicesRejected">0</div>
+            <div class="stat-card-change down"><span class="stat-card-sub">Not repairable</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #f59e0b">
+            <div class="stat-card-header"><div class="stat-card-title">Repair Cost</div><div class="stat-card-icon yellow">💰</div></div>
+            <div class="stat-card-value" id="refRepairCost">$0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Total spent on repairs</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #7c3aed">
+            <div class="stat-card-header"><div class="stat-card-title">Success Rate</div><div class="stat-card-icon purple">📈</div></div>
+            <div class="stat-card-value" id="refSuccessRate">0%</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Refurbishment success</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #2563eb">
+            <div class="stat-card-header"><div class="stat-card-title">Expected Revenue</div><div class="stat-card-icon blue">📊</div></div>
+            <div class="stat-card-value" id="refExpectedRevenue">$0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Estimated resale value</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #0d9488">
+            <div class="stat-card-header"><div class="stat-card-title">Resale Inventory</div><div class="stat-card-icon" style="background:#f0fdfa;color:#0d9488">📋</div></div>
+            <div class="stat-card-value" id="refResaleInventory">0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Ready to sell</span></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Device Status Distribution</div></div>
+            <div class="chart-container-sm"><canvas id="refStatusChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Device Types</div></div>
+            <div class="chart-container-sm"><canvas id="refTypeChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Weekly Intake</div></div>
+            <div class="chart-container-sm"><canvas id="refTrendChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Repair Costs by Device</div></div>
+            <div class="chart-container-sm"><canvas id="refCostChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">📋 Recent Devices</div>
+              <button class="info-card-link" onclick="REF.navigate('intake')">All Devices →</button>
+            </div>
+            <div id="refRecentDevices"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">⚡ Quick Actions</div>
+            </div>
+            <div style="padding:8px 0">
+              <button class="btn btn-primary btn-sm btn-block mb-1" onclick="REF.openDeviceModal(null)" style="justify-content:flex-start">📥 Register New Device</button>
+              <button class="btn btn-warning btn-sm btn-block mb-1" onclick="REF.navigate('testing')" style="justify-content:flex-start">🔬 Record Test Results</button>
+              <button class="btn btn-secondary btn-sm btn-block mb-1" onclick="REF.navigate('repairs')" style="justify-content:flex-start">🔧 Track Repairs</button>
+              <button class="btn btn-secondary btn-sm btn-block mb-1" onclick="REF.navigate('quality')" style="justify-content:flex-start">✅ Quality Inspection</button>
+              <button class="btn btn-secondary btn-sm btn-block" onclick="REF.navigate('inventory')" style="justify-content:flex-start">📋 View Refurb Inventory</button>
+              <button class="btn btn-secondary btn-sm btn-block mt-1" onclick="REF.navigate('reports')" style="justify-content:flex-start">📈 View Reports</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEVICE INTAKE -->
+      <div class="page-section" id="page-intake" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Device Intake</h1>
+            <div class="breadcrumb">Refurb / <a href="#" onclick="REF.navigate('dashboard')">Dashboard</a> / Device Intake</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Register incoming devices, manage inspection, and advance through the workflow</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-toolbar-right">
+              <button class="btn btn-primary btn-sm" onclick="REF.openDeviceModal(null)">+ New Device</button>
+              <button class="btn btn-secondary btn-sm" onclick="REF.renderDeviceIntake()">🔄 Refresh</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Device ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>Condition</th><th>Received</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="refIntakeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TESTING RECORDS -->
+      <div class="page-section" id="page-testing" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Testing Records</h1>
+            <div class="breadcrumb">Refurb / <a href="#" onclick="REF.navigate('dashboard')">Dashboard</a> / Testing</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Record and view diagnostic testing results for devices</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Device ID</th><th>Device</th><th>Type</th><th>Last Test</th><th>Result</th><th>Tests</th><th>Stage</th><th>Actions</th></tr></thead>
+            <tbody id="refTestingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPAIR TRACKING -->
+      <div class="page-section" id="page-repairs" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Repair Tracking</h1>
+            <div class="breadcrumb">Refurb / <a href="#" onclick="REF.navigate('dashboard')">Dashboard</a> / Repairs</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Track device repairs, parts replaced, and associated costs</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Device ID</th><th>Device</th><th>Repairs</th><th>Total Cost</th><th>Status</th><th>Stage</th><th>Actions</th></tr></thead>
+            <tbody id="refRepairsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- QUALITY INSPECTION -->
+      <div class="page-section" id="page-quality" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Quality Inspection</h1>
+            <div class="breadcrumb">Refurb / <a href="#" onclick="REF.navigate('dashboard')">Dashboard</a> / Quality</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Perform final quality checks before devices enter refurbished inventory</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Device ID</th><th>Device</th><th>Type</th><th>Last QC</th><th>Result</th><th>Stage</th><th>Actions</th></tr></thead>
+            <tbody id="refQualityTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REFURBISHED INVENTORY -->
+      <div class="page-section" id="page-inventory" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Refurbished Inventory</h1>
+            <div class="breadcrumb">Refurb / <a href="#" onclick="REF.navigate('dashboard')">Dashboard</a> / Inventory</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Manage devices that have passed quality check and are ready for resale</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Device ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>Est. Value</th><th>Repair Cost</th><th>Margin</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="refInventoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RESALE TRACKING -->
+      <div class="page-section" id="page-resale" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Resale Tracking</h1>
+            <div class="breadcrumb">Refurb / <a href="#" onclick="REF.navigate('dashboard')">Dashboard</a> / Resale</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Record sales, track revenue, and monitor resale performance</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Device</th><th>Brand / Model</th><th>Type</th><th>Est. Value</th><th>Sale Price</th><th>Repair Cost</th><th>Margin</th><th>Buyer</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="refResaleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page-section" id="page-reports" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Reports</h1>
+            <div class="breadcrumb">Refurb / <a href="#" onclick="REF.navigate('dashboard')">Dashboard</a> / Reports</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Refurbished assets report and resale performance analytics</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="REF.renderReports()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- Refurbished Assets Report -->
+        <div class="info-card mb-3">
+          <div class="info-card-header">
+            <div class="info-card-title">📦 Refurbished Assets Report</div>
+          </div>
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#0d7a3e" id="refAssetsCount">0</div><div style="font-size:12px;color:var(--gray-500)">Total Assets</div></div>
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#2563eb" id="refAssetsEstValue">$0</div><div style="font-size:12px;color:var(--gray-500)">Estimated Value</div></div>
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#dc2626" id="refAssetsRepairCost">$0</div><div style="font-size:12px;color:var(--gray-500)">Total Repair Cost</div></div>
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#16a34a" id="refAssetsResaleTotal">$0</div><div style="font-size:12px;color:var(--gray-500)">Resale Total</div></div>
+          </div>
+          <div class="chart-container-sm mb-2"><canvas id="refAssetsChart" style="max-height:200px"></canvas></div>
+          <div class="table-container" style="box-shadow:none;border:none">
+            <table class="data-table">
+              <thead><tr><th>Device ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>Date</th><th>Est. Value</th><th>Repair Cost</th><th>Margin</th><th>Sale Price</th><th>Status</th></tr></thead>
+              <tbody id="refAssetsReportBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Resale Performance Report -->
+        <div class="info-card">
+          <div class="info-card-header">
+            <div class="info-card-title">💰 Resale Performance Report</div>
+          </div>
+          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#0d7a3e" id="refResaleSold">0</div><div style="font-size:12px;color:var(--gray-500)">Devices Sold</div></div>
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#2563eb" id="refResaleRevenue">$0</div><div style="font-size:12px;color:var(--gray-500)">Total Revenue</div></div>
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#16a34a" id="refResaleMargin">$0</div><div style="font-size:12px;color:var(--gray-500)">Total Margin</div></div>
+            <div style="text-align:center;padding:12px"><div style="font-size:28px;font-weight:800;color:#7c3aed" id="refResaleMarginPct">0%</div><div style="font-size:12px;color:var(--gray-500)">Margin %</div></div>
+          </div>
+          <div class="chart-container-sm mb-2"><canvas id="refResaleChart" style="max-height:200px"></canvas></div>
+          <div class="table-container" style="box-shadow:none;border:none">
+            <table class="data-table">
+              <thead><tr><th>Device ID</th><th>Brand / Model</th><th>Type</th><th>Buyer</th><th>Date</th><th>Sale Price</th><th>Repair Cost</th><th>Margin</th><th>Payment</th></tr></thead>
+              <tbody id="refResaleReportBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVICE MODAL -->
+  <div class="modal-overlay" id="deviceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="deviceModalTitle">New Device Intake</h3>
+        <button class="modal-close" onclick="REF.closeDeviceModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="devId">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label>Device Type <span class="required">*</span></label>
+            <select id="devType" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+              <option value="Laptop">Laptop</option>
+              <option value="Desktop">Desktop</option>
+              <option value="Server">Server</option>
+              <option value="Router">Router</option>
+              <option value="Switch">Switch</option>
+              <option value="Printer">Printer</option>
+              <option value="Monitor">Monitor</option>
+              <option value="Phone">Phone</option>
+              <option value="Tablet">Tablet</option>
+              <option value="Scanner">Scanner</option>
+              <option value="Projector">Projector</option>
+              <option value="UPS">UPS</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Condition <span class="required">*</span></label>
+            <select id="devCondition" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Poor">Poor</option>
+              <option value="Damaged">Damaged</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Brand <span class="required">*</span></label>
+            <select id="devBrand" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+              <option value="Dell">Dell</option>
+              <option value="HP">HP</option>
+              <option value="Lenovo">Lenovo</option>
+              <option value="Apple">Apple</option>
+              <option value="Cisco">Cisco</option>
+              <option value="IBM">IBM</option>
+              <option value="Samsung">Samsung</option>
+              <option value="LG">LG</option>
+              <option value="Sony">Sony</option>
+              <option value="Panasonic">Panasonic</option>
+              <option value="Brother">Brother</option>
+              <option value="Canon">Canon</option>
+              <option value="Epson">Epson</option>
+              <option value="Fujitsu">Fujitsu</option>
+              <option value="Acer">Acer</option>
+              <option value="ASUS">ASUS</option>
+              <option value="Toshiba">Toshiba</option>
+              <option value="Xerox">Xerox</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Est. Resale Value ($)</label>
+            <input type="number" id="devEstValue" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. 500">
+          </div>
+          <div class="form-group">
+            <label>Model <span class="required">*</span></label>
+            <input type="text" id="devModel" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. Latitude 5520">
+          </div>
+          <div class="form-group">
+            <label>Repair Cost ($)</label>
+            <input type="number" id="devRepairCost" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. 150" value="0">
+          </div>
+          <div class="form-group">
+            <label>Serial Number <span class="required">*</span></label>
+            <input type="text" id="devSerial" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. SN-XXXX-0001">
+          </div>
+          <div class="form-group">
+            <label>Received Date</label>
+            <input type="date" id="devReceivedDate" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Customer / Source</label>
+          <input type="text" id="devSource" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. Acme Corp Batch">
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="devNotes" rows="3" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Additional observations..."></textarea>
+        </div>
+        <div class="form-group" id="devRejectionGroup" style="display:none">
+          <label>Rejection Reason</label>
+          <textarea id="devRejection" rows="2" style="width:100%;padding:12px;border:2px solid var(--danger);border-radius:8px;font-size:14px;resize:vertical" placeholder="Why was this device rejected?"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="REF.closeDeviceModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="REF.saveDevice()">Save Device</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="detailModalTitle">Device Details</h3>
+        <button class="modal-close" onclick="REF.closeDetailModal()">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="REF.closeDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST MODAL -->
+  <div class="modal-overlay" id="testModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="testModalTitle">Testing Record</h3>
+        <button class="modal-close" onclick="REF.closeTestModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="testDeviceId">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label>Test Category <span class="required">*</span></label>
+            <select id="testCategory" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Display">Display</option>
+              <option value="Battery">Battery</option>
+              <option value="Network">Network</option>
+              <option value="Diagnostic">Diagnostic</option>
+              <option value="Safety">Safety</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Result <span class="required">*</span></label>
+            <select id="testResult" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+              <option value="Pass">Pass</option>
+              <option value="Pass with Issues">Pass with Issues</option>
+              <option value="Fail">Fail</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Test Details <span class="required">*</span></label>
+          <textarea id="testDetails" rows="3" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Describe what was tested, findings, measurements..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Next Steps / Recommendations</label>
+          <textarea id="testNextSteps" rows="2" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="What should happen next?"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="REF.closeTestModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="REF.saveTest()">Save Test Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPAIR MODAL -->
+  <div class="modal-overlay" id="repairModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="repairModalTitle">Repair Record</h3>
+        <button class="modal-close" onclick="REF.closeRepairModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="repairDeviceId">
+        <div class="form-group">
+          <label>Parts Replaced <span class="required">*</span></label>
+          <input type="text" id="repairParts" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. 8GB DDR4 RAM, 512GB SSD">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label>Repair Cost ($) <span class="required">*</span></label>
+            <input type="number" id="repairCost" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. 150">
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="repairStatus" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Work Description</label>
+          <textarea id="repairDesc" rows="3" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Describe the repair work performed..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="REF.closeRepairModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="REF.saveRepair()">Save Repair Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUALITY MODAL -->
+  <div class="modal-overlay" id="qualityModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="qualityModalTitle">Quality Check</h3>
+        <button class="modal-close" onclick="REF.closeQualityModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="qcDeviceId">
+        <div class="form-group">
+          <label>Result <span class="required">*</span></label>
+          <select id="qcResult" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+            <option value="Pass">Pass</option>
+            <option value="Fail">Fail</option>
+            <option value="Conditional">Conditional Pass</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Inspection Details <span class="required">*</span></label>
+          <textarea id="qcDetails" rows="3" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Describe findings, cosmetic condition, functionality check..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Next Steps</label>
+          <textarea id="qcNextSteps" rows="2" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="e.g. Move to refurbished inventory"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="REF.closeQualityModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="REF.saveQuality()">Save Quality Check</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESALE MODAL -->
+  <div class="modal-overlay" id="resaleModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="resaleModalTitle">Record Sale</h3>
+        <button class="modal-close" onclick="REF.closeResaleModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="resaleDeviceId">
+        <div class="form-group">
+          <label>Customer / Buyer Name <span class="required">*</span></label>
+          <input type="text" id="resaleCustomer" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. John Smith">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label>Sale Price ($) <span class="required">*</span></label>
+            <input type="number" id="resalePrice" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px" placeholder="e.g. 380">
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select id="resalePayment" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px">
+              <option value="Credit Card">Credit Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Check">Check</option>
+              <option value="Online Payment">Online Payment</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sale Notes</label>
+          <textarea id="resaleNotes" rows="2" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Any additional information about the sale..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="REF.closeResaleModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="REF.saveResale()">Record Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      if (!sessionStorage.getItem('ref_session')) {
+        window.location.href = 'login.html';
+      }
+    })();
+  </script>
+</body>
+</html>

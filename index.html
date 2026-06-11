@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Era Recyclers — E-Waste Management & Recycling</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d7a3e'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='18' font-weight='bold'>G</text></svg>">
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Inter,sans-serif; color:#1f2937; }
+
+    /* NAV */
+    .nav { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; max-width:1200px; margin:0 auto; }
+    .nav-logo { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; color:#0d7a3e; text-decoration:none; }
+    .nav-logo svg { width:28px; height:28px; fill:#0d7a3e; }
+    .nav-links { display:flex; align-items:center; gap:20px; }
+    .nav-links a { font-size:14px; color:#4b5563; text-decoration:none; font-weight:500; }
+    .nav-links a:hover { color:#0d7a3e; }
+    .login-btn { padding:10px 28px; border-radius:8px; font-size:14px; font-weight:600; border:none; cursor:pointer; background:linear-gradient(135deg,#0d7a3e,#059669); color:white; text-decoration:none; display:inline-block; }
+    .login-btn:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(13,122,62,0.3); }
+
+    /* HERO */
+    .hero { background:linear-gradient(135deg,#0d7a3e,#059669); color:white; padding:100px 24px; text-align:center; position:relative; overflow:hidden; }
+    .hero::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle at 30% 50%, rgba(255,255,255,0.04) 0%, transparent 60%); }
+    .hero h1 { font-size:clamp(30px,5vw,52px); max-width:820px; margin:0 auto 18px; line-height:1.2; position:relative; }
+    .hero h1 span { color:#a7f3d0; }
+    .hero p { font-size:clamp(15px,1.6vw,18px); opacity:0.9; max-width:700px; margin:0 auto 32px; line-height:1.7; position:relative; }
+    .hero-badge { display:inline-block; background:rgba(255,255,255,0.1); padding:6px 20px; border-radius:20px; font-size:13px; font-weight:600; margin-bottom:20px; }
+    .hero-stats { display:flex; justify-content:center; gap:40px; flex-wrap:wrap; margin-top:40px; position:relative; }
+    .hero-stat { text-align:center; }
+    .hero-stat-num { font-size:clamp(22px,2.5vw,32px); font-weight:800; }
+    .hero-stat-label { font-size:13px; opacity:0.7; margin-top:4px; }
+
+    /* SECTION */
+    .section { padding:80px 24px; max-width:1200px; margin:0 auto; }
+    .section-dark { background:#f8fafc; padding:80px 24px; }
+    .section-dark .container { max-width:1200px; margin:0 auto; }
+    .section-title { font-size:clamp(22px,2.5vw,32px); font-weight:800; text-align:center; margin-bottom:14px; color:#1f2937; }
+    .section-sub { text-align:center; font-size:15px; color:#6b7280; max-width:640px; margin:0 auto 44px; line-height:1.6; }
+
+    /* GRID */
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; text-align:center; }
+    .card { padding:30px 24px; border-radius:14px; background:#f9fafb; border:1px solid #f3f4f6; transition:transform 0.2s; }
+    .card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.06); }
+    .card .icon { font-size:36px; margin-bottom:12px; }
+    .card h3 { font-size:18px; font-weight:700; margin-bottom:8px; }
+    .card p { font-size:14px; color:#6b7280; line-height:1.7; }
+    .card-white { background:white; border:1px solid #e5e7eb; padding:30px 24px; border-radius:14px; transition:transform 0.2s; text-align:center; }
+    .card-white:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.06); }
+    .card-white .icon { font-size:36px; margin-bottom:12px; }
+    .card-white h3 { font-size:17px; font-weight:700; margin-bottom:8px; }
+    .card-white p { font-size:13px; color:#6b7280; line-height:1.6; }
+
+    /* IMPACT */
+    .impact { background:#f0fdfa; padding:80px 24px; }
+    .impact .container { max-width:1200px; margin:0 auto; }
+    .impact .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; text-align:center; }
+    .impact-num { font-size:clamp(30px,3vw,44px); font-weight:800; color:#0d7a3e; }
+    .impact-label { font-size:14px; color:#4b5563; margin-top:6px; font-weight:500; }
+
+    /* PROCESS */
+    .process-steps { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+    .step { flex:1; min-width:160px; max-width:200px; text-align:center; padding:28px 16px; background:white; border-radius:14px; border:1px solid #e5e7eb; }
+    .step-num { width:44px; height:44px; border-radius:50%; background:#0d7a3e; color:white; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:17px; margin-bottom:12px; }
+    .step h4 { font-size:15px; font-weight:700; margin-bottom:6px; }
+    .step p { font-size:12px; color:#6b7280; line-height:1.5; }
+    .step:hover { border-color:#0d7a3e; box-shadow:0 4px 20px rgba(13,122,62,0.08); }
+
+    /* CTA */
+    .cta { background:linear-gradient(135deg,#0d7a3e,#059669); color:white; text-align:center; padding:70px 24px; }
+    .cta h2 { font-size:clamp(24px,3vw,36px); font-weight:800; margin-bottom:16px; }
+    .cta p { font-size:15px; opacity:0.85; max-width:560px; margin:0 auto 28px; line-height:1.6; }
+    .cta-btn { display:inline-block; padding:14px 36px; border-radius:8px; font-size:15px; font-weight:600; background:white; color:#0d7a3e; text-decoration:none; }
+    .cta-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.15); }
+
+    /* ABOUT */
+    .about-text { max-width:800px; margin:0 auto 36px; text-align:center; }
+    .about-text p { font-size:15px; color:#6b7280; line-height:1.8; margin-bottom:14px; }
+
+    /* PARTNERS */
+    .partner-list { display:flex; justify-content:center; gap:30px; flex-wrap:wrap; align-items:center; opacity:0.5; }
+    .partner-list span { font-size:16px; font-weight:700; color:#4b5563; letter-spacing:1px; }
+
+    /* FOOTER */
+    footer { background:#111827; color:rgba(255,255,255,0.5); padding:40px 24px 24px; }
+    footer .container { max-width:1200px; margin:0 auto; }
+    footer .footer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-bottom:30px; }
+    footer h4 { color:white; font-size:14px; font-weight:700; margin-bottom:12px; }
+    footer p, footer a { font-size:13px; color:rgba(255,255,255,0.5); line-height:1.8; text-decoration:none; display:block; }
+    footer a:hover { color:white; }
+    footer .footer-bottom { border-top:1px solid rgba(255,255,255,0.08); padding-top:20px; text-align:center; font-size:13px; }
+
+    @media (max-width:768px) {
+      .grid-3, .grid-4 { grid-template-columns:1fr; }
+      .impact .grid-4 { grid-template-columns:repeat(2,1fr); }
+      .hero { padding:60px 20px; }
+      .section, .section-dark { padding:50px 20px; }
+      .impact { padding:50px 20px; }
+      .cta { padding:50px 20px; }
+      .hero-stats { gap:20px; }
+      .nav-links { display:none; }
+      footer .footer-grid { grid-template-columns:1fr; }
+      .process-steps { flex-direction:column; align-items:center; }
+      .step { max-width:280px; width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <div class="nav">
+    <a href="#" class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Green Era Recyclers
+    </a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#process">Process</a>
+      <a href="#services">Services</a>
+      <a href="#impact">Impact</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="login.html" class="login-btn">Login</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">&#9679; Certified E-Waste Recycler</div>
+    <h1>Turning <span>E-Waste</span> Into a <span>Sustainable</span> Future — Responsibly</h1>
+    <p>Green Era Recyclers is India's trusted e-waste management company, offering end-to-end recycling, refurbishment, and resource recovery solutions for businesses and communities.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num">50K+</div><div class="hero-stat-label">Tons Processed</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">500+</div><div class="hero-stat-label">Corporate Clients</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">98%</div><div class="hero-stat-label">Recovery Rate</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">15K+</div><div class="hero-stat-label">Devices Refurbished</div></div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section" id="about">
+    <h2 class="section-title">Who We Are</h2>
+    <div class="about-text">
+      <p>Green Era Recyclers is a premier e-waste recycling company committed to environmental sustainability and responsible disposal of electronic waste. Founded with a vision to make recycling accessible, transparent, and impactful, we serve corporate clients, government organizations, and communities across India.</p>
+      <p>We are ISO 9001:2015 certified and comply with all E-Waste (Management) Rules, 2016 guidelines. Our state-of-the-art facility spans 50,000 sq. ft. with advanced segregation, shredding, and refining capabilities. Every device we process is handled with data security, environmental safety, and resource recovery at its core.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><div class="icon">🎯</div><h3>Our Mission</h3><p>Minimize e-waste landfill contribution by maximizing recovery, reuse, and responsible recycling while ensuring data security and environmental compliance.</p></div>
+      <div class="card"><div class="icon">👁️</div><h3>Our Vision</h3><p>Build a circular economy where every electronic device is recycled, refurbished, or repurposed — creating zero waste and maximum value from end-of-life electronics.</p></div>
+      <div class="card"><div class="icon">🤝</div><h3>Our Values</h3><p>Transparency, environmental stewardship, innovation in recycling technology, and unwavering commitment to safety and regulatory compliance.</p></div>
+    </div>
+  </div>
+
+  <!-- WHY RECYCLING MATTERS -->
+  <div class="section-dark">
+    <div class="container">
+      <h2 class="section-title">Why E-Waste Recycling Matters</h2>
+      <p class="section-sub">Every year, the world generates over 50 million metric tons of e-waste — and only 20% is formally recycled. Here is why responsible recycling is critical.</p>
+      <div class="grid-3">
+        <div class="card"><div class="icon">🌍</div><h3>Environmental Protection</h3><p>E-waste contains hazardous materials — lead, mercury, cadmium, and brominated flame retardants. When dumped in landfills, these toxins leach into soil and groundwater, causing irreversible harm to ecosystems. Proper recycling neutralizes these dangers.</p></div>
+        <div class="card"><div class="icon">♻️</div><h3>Resource Recovery & Circular Economy</h3><p>Electronic devices hold valuable resources — gold, silver, copper, palladium, and rare earth elements. Recycling recovers these materials, reduces dependence on mining, and keeps resources in the economic loop. A single ton of circuit boards contains 100x more gold than a ton of ore.</p></div>
+        <div class="card"><div class="icon">📉</div><h3>Carbon Footprint Reduction</h3><p>Mining and refining virgin materials is energy-intensive. Recycling aluminum saves 95% energy, copper 85%, and steel 74% compared to primary production. Every ton of e-waste recycled prevents approximately 2.5 tons of CO₂ emissions.</p></div>
+        <div class="card"><div class="icon">🔒</div><h3>Data Security</h3><p>Old devices store sensitive corporate and personal data. Our certified data destruction process (DoD 5220.22-M standard) ensures complete and verifiable sanitization, protecting your organization from data breaches and compliance violations.</p></div>
+        <div class="card"><div class="icon">⚖️</div><h3>Regulatory Compliance</h3><p>India's E-Waste (Management) Rules, 2016 mandate proper disposal of electronic waste. Non-compliance can result in penalties up to ₹1 lakh per violation. Our certified recycling process ensures your organization stays compliant with all regulations.</p></div>
+        <div class="card"><div class="icon">🏭</div><h3>Job Creation & Community Impact</h3><p>The formal recycling sector creates skilled jobs in collection, sorting, repair, refurbishment, and material recovery. For every 1,000 tons of e-waste processed, approximately 15 green-collar jobs are created in the formal economy.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPACT -->
+  <div class="impact" id="impact">
+    <div class="container">
+      <h2 class="section-title">Our Impact at a Glance</h2>
+      <p class="section-sub">Since inception, Green Era Recyclers has made measurable progress toward a sustainable future.</p>
+      <div class="grid-4">
+        <div><div class="impact-num">50,000+</div><div class="impact-label">Metric Tons E-Waste Processed</div></div>
+        <div><div class="impact-num">15,200+</div><div class="impact-label">Devices Refurbished &amp; Resold</div></div>
+        <div><div class="impact-num">98.4%</div><div class="impact-label">Material Recovery Rate</div></div>
+        <div><div class="impact-num">520+</div><div class="impact-label">Active Corporate Clients</div></div>
+        <div><div class="impact-num">125K+</div><div class="impact-label">CO₂ Tons Saved</div></div>
+        <div><div class="impact-num">750+</div><div class="impact-label">Green Jobs Created</div></div>
+        <div><div class="impact-num">100%</div><div class="impact-label">Compliance Rating</div></div>
+        <div><div class="impact-num">6</div><div class="impact-label">Operational Facilities</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCESS -->
+  <div class="section" id="process">
+    <h2 class="section-title">Our Recycling Process</h2>
+    <p class="section-sub">From collection to recovery — every device goes through a rigorous 6-step process to maximize recycling and minimize waste.</p>
+    <div class="process-steps">
+      <div class="step"><div class="step-num">1</div><h4>Collection</h4><p>E-waste collected from corporate offices, factories, and drop-off centers across 12 cities</p></div>
+      <div class="step"><div class="step-num">2</div><h4>Segregation</h4><p>Devices sorted by type, category, condition, and recyclability using automated sorting lines</p></div>
+      <div class="step"><div class="step-num">3</div><h4>Data Destruction</h4><p>Certified data wiping and physical destruction of storage media per DoD standards</p></div>
+      <div class="step"><div class="step-num">4</div><h4>Dismantling</h4><p>Manual &amp; mechanical dismantling to separate components, PCBs, wires, plastics, and metals</p></div>
+      <div class="step"><div class="step-num">5</div><h4>Processing</h4><p>Shredding, granulation, and separation to extract ferrous/non-ferrous metals, plastics, and glass</p></div>
+      <div class="step"><div class="step-num">6</div><h4>Recovery &amp; Refurb</h4><p>Functional devices refurbished for resale; precious metals refined for reuse in manufacturing</p></div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="section-dark" id="services">
+    <div class="container">
+      <h2 class="section-title">Our Services</h2>
+      <p class="section-sub">Comprehensive e-waste management solutions tailored for businesses of all sizes.</p>
+      <div class="grid-3">
+        <div class="card-white"><div class="icon">🚚</div><h3>Corporate E-Waste Pickup</h3><p>Scheduled bulk e-waste collection, secure transportation, and end-to-end tracking with digital certificates of destruction/recycling for corporate clients.</p></div>
+        <div class="card-white"><div class="icon">🔄</div><h3>IT Asset Disposition</h3><p>End-of-life IT asset management including data destruction, hardware refurbishment, remarketing, and secure disposition with full audit trails and reporting.</p></div>
+        <div class="card-white"><div class="icon">📦</div><h3>E-Waste Recycling Kits</h3><p>Pre-paid recycling kits for small businesses and consumers — collect, pack, and ship your e-waste to our facility with tracking and recycling certificate.</p></div>
+        <div class="card-white"><div class="icon">🔧</div><h3>Device Refurbishment</h3><p>Thorough inspection, repair, testing, and quality certification of functional devices for resale — extending product life and reducing e-waste.</p></div>
+        <div class="card-white"><div class="icon">📋</div><h3>Compliance &amp; Auditing</h3><p>Complete compliance documentation, annual e-waste return filing, third-party audits, and environmental impact reports to meet regulatory requirements.</p></div>
+        <div class="card-white"><div class="icon">🏗️</div><h3>Industrial Recycling</h3><p>Large-scale processing of industrial electronic scrap, telecom equipment, server farms, and manufacturing waste with dedicated project management.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT WE RECYCLE -->
+  <div class="section">
+    <h2 class="section-title">What We Recycle</h2>
+    <p class="section-sub">We accept a wide range of electronic and electrical equipment across multiple categories.</p>
+    <div class="grid-3">
+      <div class="card"><div class="icon">💻</div><h3>Computers &amp; IT Equipment</h3><p>Desktops, laptops, servers, monitors, keyboards, mice, routers, switches, and networking gear. All data-bearing devices go through certified data destruction.</p></div>
+      <div class="card"><div class="icon">📱</div><h3>Mobile Devices &amp; Wearables</h3><p>Smartphones, tablets, smartwatches, fitness bands, and accessories. Precious metal recovery from PCBs and battery safe disposal.</p></div>
+      <div class="card"><div class="icon">🖨️</div><h3>Office &amp; Printing Equipment</h3><p>Printers, copiers, scanners, fax machines, shredders, and multifunction devices. Toner cartridges processed through specialized recycling streams.</p></div>
+      <div class="card"><div class="icon">📺</div><h3>Consumer Electronics</h3><p>Televisions (LED, LCD, OLED), audio systems, speakers, DVD/Blu-ray players, gaming consoles, set-top boxes, and home appliances.</p></div>
+      <div class="card"><div class="icon">🔋</div><h3>Batteries &amp; Power Systems</h3><p>Lithium-ion, lead-acid, nickel-cadmium batteries, UPS systems, inverters, and power banks. Battery recycling through specialized treatment facilities.</p></div>
+      <div class="card"><div class="icon">⚙️</div><h3>Industrial &amp; Telecom Equipment</h3><p>Telecom switches, base stations, circuit boards, industrial controllers, PLCs, laboratory equipment, and medical electronic devices.</p></div>
+    </div>
+  </div>
+
+  <!-- WHY CHOOSE US -->
+  <div class="section-dark">
+    <div class="container">
+      <h2 class="section-title">Why Choose Green Era Recyclers?</h2>
+      <p class="section-sub">We differentiate through transparency, technology, and a genuine commitment to the environment.</p>
+      <div class="grid-3">
+        <div class="card"><div class="icon">✅</div><h3>Certified &amp; Compliant</h3><p>ISO 9001:2015 certified, fully compliant with E-Waste (Management) Rules 2016, and empanelled with State Pollution Control Boards. RCRA and OSHA safety standards followed.</p></div>
+        <div class="card"><div class="icon">🔍</div><h3>Full Traceability</h3><p>Every device tracked from pickup to final processing with a unique ID. Clients receive detailed recycling certificates, material recovery reports, and carbon savings statements.</p></div>
+        <div class="card"><div class="icon">🛡️</div><h3>Data Security Guaranteed</h3><p>NSA/CSS certified data destruction methods. We provide certificates of data destruction and can perform on-site destruction at client premises when required.</p></div>
+        <div class="card"><div class="icon">📊</div><h3>Transparent Reporting</h3><p>Monthly and quarterly sustainability reports with detailed breakdowns of materials recovered, carbon offset, and environmental impact — ready for your ESG reporting.</p></div>
+        <div class="card"><div class="icon">💰</div><h3>Revenue Sharing</h3><p>We offer competitive buyback programs for functional devices and valuable scrap. Our valuation process is transparent with documented weighing and pricing.</p></div>
+        <div class="card"><div class="icon">🌱</div><h3>Zero Landfill Commitment</h3><p>We aim for 100% diversion from landfills. Non-recyclable fractions are sent to waste-to-energy facilities. Nothing goes to landfill under our standard service.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <h2>Ready to Make a Difference?</h2>
+    <p>Partner with Green Era Recyclers for responsible e-waste management. Get a free assessment and customized recycling plan for your organization.</p>
+    <a href="mailto:info@greenrecyclers.com" class="cta-btn">Get in Touch</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Green Era Recyclers</h4>
+          <p>Leading e-waste recycling company committed to environmental sustainability, resource recovery, and responsible disposal of electronic waste across India.</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="#about">About Us</a>
+          <a href="#process">Our Process</a>
+          <a href="#services">Services</a>
+          <a href="#impact">Impact</a>
+          <a href="login.html">Employee Portal</a>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <p>info@greenrecyclers.com</p>
+          <p>+91 1800-123-ERA</p>
+          <p>B-42, Sector 6, Electronic City<br>Bangalore, Karnataka 560100</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Green Era Recyclers. All rights reserved. | E-Waste Management &amp; Recycling</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
