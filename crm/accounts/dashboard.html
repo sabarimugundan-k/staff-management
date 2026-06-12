@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accounts · Green Era Recyclers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%237c3aed'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-weight='bold'>AC</text></svg>">
+  <script src="../js/accounts.js" defer></script>
+</head>
+<body>
+  <div id="notifContainer" class="notif-container"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <h2>Green Era</h2>
+        <span>Accounts</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Financial</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> Financial Dashboard
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Contracts</div>
+        <div class="nav-item" data-page="valuation">
+          <span class="nav-icon">💰</span> Material Valuation
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Transactions</div>
+        <div class="nav-item" data-page="payments">
+          <span class="nav-icon">💳</span> Payments
+          <span class="nav-badge warning" id="payBadge">0</span>
+        </div>
+        <div class="nav-item" data-page="invoices">
+          <span class="nav-icon">📄</span> Invoices
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Reporting</div>
+        <div class="nav-item" data-page="reports">
+          <span class="nav-icon">📈</span> Revenue & Expenses
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)"><span class="admin-avatar-initials">DL</span></div>
+        <div class="admin-info">
+          <div class="admin-name">David Lee</div>
+          <div class="admin-role">Accounts Manager</div>
+        </div>
+        <button class="admin-logout" title="Logout">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2 id="pageTitle" style="font-size:18px;font-weight:700">Financial Dashboard</h2>
+      </div>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search contracts..." onkeyup="if(event.key==='Enter')ACC.notify.info('Search: '+this.value)">
+      </div>
+      <div class="header-right">
+        <button class="header-btn">🔔 <span class="notif-count">0</span></button>
+        <button class="header-btn" onclick="ACC.renderCurrentPage()">🔄</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- ======================== -->
+      <!-- DASHBOARD -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Financial Dashboard</h1>
+            <div class="breadcrumb">Accounts / Dashboard</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Contract valuations, payments, invoices, revenue, and expense management</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="ACC.renderDashboard()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="border-left:4px solid #f59e0b">
+            <div class="stat-card-header"><div class="stat-card-title">Pending Payments</div><div class="stat-card-icon yellow">⏳</div></div>
+            <div class="stat-card-value" id="accPendingPayments">0</div>
+            <div class="stat-card-change down"><span class="stat-card-sub">Awaiting Super Admin approval</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #16a34a">
+            <div class="stat-card-header"><div class="stat-card-title">Approved Payments</div><div class="stat-card-icon green">✓</div></div>
+            <div class="stat-card-value" id="accApprovedPayments">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Processed successfully</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #2563eb">
+            <div class="stat-card-header"><div class="stat-card-title">Total Revenue (YTD)</div><div class="stat-card-icon blue">📈</div></div>
+            <div class="stat-card-value" id="accTotalRevenue">$0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Year to date</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #dc2626">
+            <div class="stat-card-header"><div class="stat-card-title">Total Expenses (YTD)</div><div class="stat-card-icon red">📉</div></div>
+            <div class="stat-card-value" id="accTotalExpenses">$0</div>
+            <div class="stat-card-change down"><span class="stat-card-sub">Year to date</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #0d7a3e">
+            <div class="stat-card-header"><div class="stat-card-title">Net Profit (YTD)</div><div class="stat-card-icon green">🏆</div></div>
+            <div class="stat-card-value" id="accTotalProfit">$0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Year to date</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #7c3aed">
+            <div class="stat-card-header"><div class="stat-card-title">Pending Amount</div><div class="stat-card-icon purple">💰</div></div>
+            <div class="stat-card-value" id="accPendingAmount">$0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Awaiting approval</span></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Revenue vs Expenses</div></div>
+            <div class="chart-container"><canvas id="accRevExpChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Profit Trend</div></div>
+            <div class="chart-container"><canvas id="accProfitChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Payment Status</div></div>
+            <div class="chart-container-sm"><canvas id="accPaymentStatusChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Revenue Breakdown</div></div>
+            <div class="chart-container"><canvas id="accRevenueBreakdownChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">💳 Recent Transactions</div>
+              <button class="info-card-link" onclick="ACC.navigate('payments')">All Payments →</button>
+            </div>
+            <div id="accRecentTransactions"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">⚡ Quick Actions</div>
+            </div>
+            <div style="padding:8px 0">
+              <button class="btn btn-primary btn-sm btn-block mb-1" onclick="ACC.navigate('valuation')" style="justify-content:flex-start">💰 Perform Material Valuation</button>
+              <button class="btn btn-warning btn-sm btn-block mb-1" onclick="ACC.navigate('payments')" style="justify-content:flex-start">⏳ Review Pending Payments</button>
+              <button class="btn btn-secondary btn-sm btn-block mb-1" onclick="ACC.navigate('invoices')" style="justify-content:flex-start">📄 Generate Invoices</button>
+              <button class="btn btn-secondary btn-sm btn-block" onclick="ACC.navigate('reports')" style="justify-content:flex-start">📈 View Reports</button>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">🔒 Approval Note</div>
+            </div>
+            <div style="padding:16px;background:#fef2f2;border-radius:8px;border:1px solid #fecaca;font-size:13px;color:#991b1b">
+              <strong>⛔ Only Super Admin can approve payments.</strong>
+              <p style="margin-top:4px;color:#b91c1c">As Accounts, you can submit valuations and payment requests. The Super Admin reviews and approves them from the Financial Approval Center.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- MATERIAL VALUATION -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-valuation" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Material Valuation</h1>
+            <div class="breadcrumb">Accounts / <a href="#" onclick="ACC.navigate('dashboard')">Dashboard</a> / Material Valuation</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Calculate material value, processing costs, and net value for closed contracts</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="ACC.renderValuation()">🔄 Refresh</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Contract ID</th><th>Customer</th><th>Weight</th><th>Material Value</th><th>Processing Cost</th><th>Net Value</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="accValuationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- PAYMENTS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-payments" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Payments</h1>
+            <div class="breadcrumb">Accounts / <a href="#" onclick="ACC.navigate('dashboard')">Dashboard</a> / Payments</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Only Super Admin can approve payments. Submit for review once valuation is complete.</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Payment ID</th><th>Contract</th><th>Type</th><th>Amount</th><th>Submitted</th><th>Status</th><th>Approved By</th><th>Action</th></tr></thead>
+            <tbody id="accPaymentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- INVOICES -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-invoices" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Invoices</h1>
+            <div class="breadcrumb">Accounts / <a href="#" onclick="ACC.navigate('dashboard')">Dashboard</a> / Invoices</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Generate and manage customer invoices for closed contracts</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Invoice #</th><th>Customer</th><th>Amount</th><th>Issued</th><th>Due</th><th>Status</th><th>Paid At</th><th>Actions</th></tr></thead>
+            <tbody id="accInvoicesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- REPORTS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-reports" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Revenue & Expense Reports</h1>
+            <div class="breadcrumb">Accounts / <a href="#" onclick="ACC.navigate('dashboard')">Dashboard</a> / Reports</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Monthly revenue breakdown, expense tracking, and profit analysis</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="ACC.notify.success('Report exported as PDF')">📥 Export</button>
+          </div>
+        </div>
+
+        <div id="accProfitSummary" class="mb-3"></div>
+
+        <div class="chart-grid mb-3">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Revenue Breakdown</div></div>
+            <div class="chart-container"><canvas id="accRevenueBreakdownChartReport"></canvas></div>
+          </div>
+        </div>
+
+        <div class="info-card mb-3">
+          <div class="info-card-header">
+            <div class="info-card-title">📈 Monthly Revenue Report</div>
+          </div>
+          <div class="table-container" style="box-shadow:none;border:none">
+            <table class="data-table">
+              <thead><tr><th>Month</th><th>Contract Rev</th><th>Service Rev</th><th>Scrap Rev</th><th>Total Revenue</th><th>Expenses</th><th>Profit</th></tr></thead>
+              <tbody id="accRevenueTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-header">
+            <div class="info-card-title">📉 Expense Report</div>
+          </div>
+          <div class="table-container" style="box-shadow:none;border:none">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Category</th><th>Amount</th><th>Period</th><th>Status</th><th>Notes</th></tr></thead>
+              <tbody id="accExpenseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTRACT DETAIL MODAL -->
+  <div class="modal-overlay" id="contractModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="contractModalTitle">Contract Details</h3>
+        <button class="modal-close" onclick="ACC.closeContractModal()">✕</button>
+      </div>
+      <div class="modal-body" id="contractModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="ACC.closeContractModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VALUATION MODAL -->
+  <div class="modal-overlay" id="valuationModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="valModalTitle">Material Valuation</h3>
+        <button class="modal-close" onclick="ACC.closeValuationModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="valContractId">
+        <div class="form-group">
+          <label>Material Weight (kg) <span class="required">*</span></label>
+          <div class="input-wrapper no-icon"><input type="number" id="valMaterialWeight" placeholder="Total material weight in kg"></div>
+        </div>
+        <div class="form-group">
+          <label>Material Value ($) <span class="required">*</span></label>
+          <div class="input-wrapper no-icon"><input type="number" id="valMaterialValue" placeholder="Estimated material market value"></div>
+        </div>
+        <div class="form-group">
+          <label>Processing Cost ($)</label>
+          <div class="input-wrapper no-icon"><input type="number" id="valProcessingCost" placeholder="Cost of processing the material" value="0"></div>
+        </div>
+        <div style="background:var(--gray-50);padding:16px;border-radius:8px;margin-top:8px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px">Net Value Calculation</div>
+          <div class="flex-between"><span>Material Value</span><span id="previewMaterialValue" style="font-weight:600">$0</span></div>
+          <div class="flex-between"><span>Processing Cost</span><span id="previewProcessingCost" style="font-weight:600;color:var(--danger)">-$0</span></div>
+          <hr style="margin:8px 0;border-color:var(--gray-200)">
+          <div class="flex-between" style="font-size:16px"><span><strong>Net Value</strong></span><span id="previewNetValue" style="font-weight:800;color:var(--success)">$0</span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="ACC.closeValuationModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="ACC.saveValuation()">Save Valuation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      if (!sessionStorage.getItem('acc_session')) {
+        window.location.href = '../login.html';
+      }
+    })();
+  </script>
+
+  <script>
+    // Live preview of net value in valuation modal
+    document.addEventListener('DOMContentLoaded', function() {
+      const mw = document.getElementById('valMaterialValue');
+      const pc = document.getElementById('valProcessingCost');
+      if (mw && pc) {
+        function updatePreview() {
+          const mv = parseFloat(mw.value) || 0;
+          const pp = parseFloat(pc.value) || 0;
+          document.getElementById('previewMaterialValue').textContent = '$' + mv.toLocaleString();
+          document.getElementById('previewProcessingCost').textContent = '-$' + pp.toLocaleString();
+          document.getElementById('previewNetValue').textContent = '$' + (mv - pp).toLocaleString();
+        }
+        mw.addEventListener('input', updatePreview);
+        pc.addEventListener('input', updatePreview);
+      }
+    });
+  </script>
+</body>
+</html>

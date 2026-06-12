@@ -140,8 +140,43 @@
         window.location.href = cfg.url;
       })
       .catch(function() {
-        alert.className = 'alert alert-error';
-        alert.textContent = 'Cannot connect to server. Please try again later.';
+        // Fallback to local authentication for static demo mode
+        var mockUsers = {
+          'admin@greenrecyclers.com': { password: 'Admin@123', name: 'Marcus Green', role: 'SUPER_ADMIN' },
+          'hr@greenrecyclers.com': { password: 'HR@Green2026', name: 'Grace Kim', role: 'HR' },
+          'bd@greenrecyclers.com': { password: 'BD@Green2026', name: 'Sarah Mitchell', role: 'BD', id: 'BD001', region: 'North' },
+          'sarah@greenrecyclers.com': { password: 'Sarah@123', name: 'Sarah Mitchell', role: 'BD', id: 'BD001', region: 'North' },
+          'compliance@greenrecyclers.com': { password: 'Compliance@2026', name: 'Carol Davis', role: 'COMPLIANCE' },
+          'carol@greenrecyclers.com': { password: 'Carol@123', name: 'Carol Davis', role: 'COMPLIANCE' },
+          'accounts@greenrecyclers.com': { password: 'Accounts@2026', name: 'David Lee', role: 'ACCOUNTS', id: 'ACC001' },
+          'david@greenrecyclers.com': { password: 'David@123', name: 'David Lee', role: 'ACCOUNTS', id: 'ACC001' },
+          'oscm@greenrecyclers.com': { password: 'OSCM@Green2026', name: 'Alice Johnson', role: 'OSCM', id: 'OSCM001' },
+          'alice@greenrecyclers.com': { password: 'Alice@123', name: 'Alice Johnson', role: 'OSCM', id: 'OSCM001' },
+          'refurb@greenrecyclers.com': { password: 'Refurb@2026', name: 'Michael Chen', role: 'REFURB', id: 'REF001' },
+          'ref@greenrecyclers.com': { password: 'Ref@Green2026', name: 'Michael Chen', role: 'REFURB', id: 'REF001' }
+        };
+
+        var user = mockUsers[email];
+        if (user && user.password === password) {
+          var cfg = ROLE_CONFIG[user.role];
+          var sessionData = {
+            email: email,
+            name: user.name,
+            role: user.role
+          };
+          if (user.id) sessionData.id = user.id;
+          if (user.region) sessionData.region = user.region;
+          
+          sessionStorage.setItem(cfg.key, JSON.stringify(sessionData));
+          alert.className = 'alert alert-success';
+          alert.textContent = 'Login successful! Redirecting (Demo Fallback)...';
+          setTimeout(function() {
+            window.location.href = cfg.url;
+          }, 800);
+        } else {
+          alert.className = 'alert alert-error';
+          alert.textContent = 'Cannot connect to server, and static credentials failed. Please try again.';
+        }
       });
 
       return false;

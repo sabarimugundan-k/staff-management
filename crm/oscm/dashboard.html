@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSCM · Green Era Recyclers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d9488'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='12' font-weight='bold'>OSCM</text></svg>">
+  <script src="../js/oscm.js" defer></script>
+</head>
+<body>
+  <div id="notifContainer" class="notif-container"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" style="background:linear-gradient(135deg,#0d9488,#0f766e)">
+        <svg viewBox="0 0 24 24"><path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5c-.49 0-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <h2>Green Era</h2>
+        <span>OSCM</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Dashboard</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> Operations Dashboard
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Operations</div>
+        <div class="nav-item" data-page="collection">
+          <span class="nav-icon">🚚</span> Collection Tracking
+        </div>
+        <div class="nav-item" data-page="receiving">
+          <span class="nav-icon">📦</span> Material Receiving
+        </div>
+        <div class="nav-item" data-page="inspection">
+          <span class="nav-icon">🔍</span> Inspection & Classification
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Logistics</div>
+        <div class="nav-item" data-page="inventory">
+          <span class="nav-icon">📋</span> Inventory
+        </div>
+        <div class="nav-item" data-page="warehouse">
+          <span class="nav-icon">🏭</span> Warehouse
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Analytics</div>
+        <div class="nav-item" data-page="production">
+          <span class="nav-icon">📈</span> Production Analytics
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar" style="background:linear-gradient(135deg,#0d9488,#0f766e)"><span class="admin-avatar-initials">AJ</span></div>
+        <div class="admin-info">
+          <div class="admin-name">Alice Johnson</div>
+          <div class="admin-role">OSCM Manager</div>
+        </div>
+        <button class="admin-logout" title="Logout">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2 id="pageTitle" style="font-size:18px;font-weight:700">Operations Dashboard</h2>
+      </div>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search batches..." onkeyup="if(event.key==='Enter')OSCM.notify.info('Search: '+this.value)">
+      </div>
+      <div class="header-right">
+        <button class="header-btn">🔔 <span class="notif-count">0</span></button>
+        <button class="header-btn" onclick="OSCM.renderCurrentPage()">🔄</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- DASHBOARD -->
+      <div class="page-section" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Operations Dashboard</h1>
+            <div class="breadcrumb">OSCM / Dashboard</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Material intake, inventory, warehouse tracking, and production analytics</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="OSCM.renderDashboard()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="border-left:4px solid #0d9488">
+            <div class="stat-card-header"><div class="stat-card-title">Daily Waste Intake</div><div class="stat-card-icon" style="background:#f0fdfa;color:#0d9488">📦</div></div>
+            <div class="stat-card-value" id="oscmTodayIntake">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Today</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #2563eb">
+            <div class="stat-card-header"><div class="stat-card-title">Monthly Waste Intake</div><div class="stat-card-icon blue">📈</div></div>
+            <div class="stat-card-value" id="oscmMonthIntake">0</div>
+            <div class="stat-card-change up" id="oscmMonthLabel"><span class="stat-card-sub"></span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #f59e0b">
+            <div class="stat-card-header"><div class="stat-card-title">Active Batches</div><div class="stat-card-icon yellow">⚡</div></div>
+            <div class="stat-card-value" id="oscmActiveBatches">0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">In progress</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #16a34a">
+            <div class="stat-card-header"><div class="stat-card-title">Completed Batches</div><div class="stat-card-icon green">✓</div></div>
+            <div class="stat-card-value" id="oscmCompletedBatches">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Processed</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #7c3aed">
+            <div class="stat-card-header"><div class="stat-card-title">Inventory Items</div><div class="stat-card-icon purple">📋</div></div>
+            <div class="stat-card-value" id="oscmInventoryItems">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Total units</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #0d9488">
+            <div class="stat-card-header"><div class="stat-card-title">Warehouse Zones</div><div class="stat-card-icon" style="background:#f0fdfa;color:#0d9488">🏭</div></div>
+            <div class="stat-card-value" id="oscmWarehouseZones">0</div>
+            <div class="stat-card-change"><span class="stat-card-sub">Active zones</span></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Material Breakdown</div></div>
+            <div class="chart-container"><canvas id="oscmMatBreakdownChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Daily Intake Trend (14 days)</div></div>
+            <div class="chart-container"><canvas id="oscmIntakeTrendChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Inventory Levels</div></div>
+            <div class="chart-container-sm"><canvas id="oscmInventoryLevelChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Warehouse Stock</div></div>
+            <div class="chart-container"><canvas id="oscmWarehouseStockChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Classification (7 days)</div></div>
+            <div class="chart-container-sm"><canvas id="oscmClassChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">📋 Recent Batches</div>
+              <button class="info-card-link" onclick="OSCM.navigate('collection')">All Collections →</button>
+            </div>
+            <div id="oscmRecentBatches"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">⚡ Quick Actions</div>
+            </div>
+            <div style="padding:8px 0">
+              <button class="btn btn-primary btn-sm btn-block mb-1" onclick="OSCM.navigate('collection')" style="justify-content:flex-start">🚚 Track Collections</button>
+              <button class="btn btn-warning btn-sm btn-block mb-1" onclick="OSCM.navigate('receiving')" style="justify-content:flex-start">📦 Receive Materials</button>
+              <button class="btn btn-secondary btn-sm btn-block mb-1" onclick="OSCM.navigate('inspection')" style="justify-content:flex-start">🔍 Inspect Batches</button>
+              <button class="btn btn-secondary btn-sm btn-block" onclick="OSCM.navigate('inventory')" style="justify-content:flex-start">📋 View Inventory</button>
+              <button class="btn btn-secondary btn-sm btn-block mt-1" onclick="OSCM.navigate('production')" style="justify-content:flex-start">📈 Production Analytics</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLLECTION TRACKING -->
+      <div class="page-section" id="page-collection" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Collection Tracking</h1>
+            <div class="breadcrumb">OSCM / <a href="#" onclick="OSCM.navigate('dashboard')">Dashboard</a> / Collection Tracking</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Track collection, transit, and receiving of materials from closed contracts</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-toolbar-right"><button class="btn btn-secondary btn-sm" onclick="OSCM.renderCollection()">🔄 Refresh</button></div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Batch ID</th><th>Contract</th><th>Weight</th><th>Collection</th><th>Received</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="oscmCollectionTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MATERIAL RECEIVING -->
+      <div class="page-section" id="page-receiving" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Material Receiving</h1>
+            <div class="breadcrumb">OSCM / <a href="#" onclick="OSCM.navigate('dashboard')">Dashboard</a> / Material Receiving</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Receive incoming materials and advance batches through the workflow</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Batch</th><th>Customer</th><th>Weight</th><th>Collection</th><th>Received</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="oscmReceivingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INSPECTION -->
+      <div class="page-section" id="page-inspection" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Inspection & Classification</h1>
+            <div class="breadcrumb">OSCM / <a href="#" onclick="OSCM.navigate('dashboard')">Dashboard</a> / Inspection</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Inspect received materials, record findings, classify & segregate</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Batch</th><th>Customer</th><th>Weight</th><th>Received</th><th>Inspector</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="oscmInspectionTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="page-section" id="page-inventory" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Inventory Management</h1>
+            <div class="breadcrumb">OSCM / <a href="#" onclick="OSCM.navigate('dashboard')">Dashboard</a> / Inventory</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Track classified inventory and segregated materials</p>
+          </div>
+        </div>
+        <div class="info-card mb-3">
+          <div class="info-card-header">
+            <div class="info-card-title">📦 Classification Inventory</div>
+          </div>
+          <div class="table-container" style="box-shadow:none;border:none">
+            <table class="data-table">
+              <thead><tr><th>Category</th><th>Quantity</th><th>Location</th><th>Last Updated</th><th>Status</th><th>Capacity</th></tr></thead>
+              <tbody id="oscmInventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-header">
+            <div class="info-card-title">🧱 Material Segregation (All Batches)</div>
+          </div>
+          <div class="table-container" style="box-shadow:none;border:none">
+            <table class="data-table">
+              <thead><tr><th>Material</th><th>Total Weight</th><th>Composition</th><th>Bar</th></tr></thead>
+              <tbody id="oscmSegregationTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- WAREHOUSE -->
+      <div class="page-section" id="page-warehouse" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Warehouse Management</h1>
+            <div class="breadcrumb">OSCM / <a href="#" onclick="OSCM.navigate('dashboard')">Dashboard</a> / Warehouse</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Monitor warehouse zone capacity, utilization, and audit status</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Zone</th><th>Category</th><th>Capacity</th><th>Used</th><th>Available</th><th>Utilization</th><th>Last Audit</th><th>Status</th></tr></thead>
+            <tbody id="oscmWarehouseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PRODUCTION ANALYTICS -->
+      <div class="page-section" id="page-production" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Production Analytics</h1>
+            <div class="breadcrumb">OSCM / <a href="#" onclick="OSCM.navigate('dashboard')">Dashboard</a> / Production Analytics</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Material processing trends, segregation analysis, and operational efficiency</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="prodTotalProcessed" style="font-size:22px">0</div><div style="font-size:12px;color:var(--gray-500)">Total Processed (kg)</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="prodAvgDaily" style="font-size:22px">0</div><div style="font-size:12px;color:var(--gray-500)">Avg Daily Intake</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="prodTotalBatches" style="font-size:22px">0</div><div style="font-size:12px;color:var(--gray-500)">Total Batches</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="prodCompletedBatches" style="font-size:22px">0</div><div style="font-size:12px;color:var(--gray-500)">Completed</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="prodTopMaterial" style="font-size:22px">-</div><div style="font-size:12px;color:var(--gray-500)">Top Segregated Material</div></div>
+          <div class="stat-card" style="padding:16px;text-align:center"><div class="stat-card-value" id="prodEfficiency" style="font-size:22px">0%</div><div style="font-size:12px;color:var(--gray-500)">Processing Efficiency</div></div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Monthly Intake Trend</div></div>
+            <div class="chart-container"><canvas id="prodMonthlyTrend"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><div class="chart-card-title">Material Segregation</div></div>
+            <div class="chart-container"><canvas id="prodSegregationChart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header"><div class="chart-card-title">Classification Trend (14 days)</div></div>
+          <div class="chart-container"><canvas id="prodClassTrendChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BATCH DETAIL MODAL -->
+  <div class="modal-overlay" id="batchModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="batchModalTitle">Batch Details</h3>
+        <button class="modal-close" onclick="OSCM.closeBatchModal()">✕</button>
+      </div>
+      <div class="modal-body" id="batchModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="OSCM.closeBatchModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSPECTION MODAL -->
+  <div class="modal-overlay" id="inspectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="inspectModalTitle">Inspection</h3>
+        <button class="modal-close" onclick="OSCM.closeInspectModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="inspectBatchId">
+        <div class="form-group">
+          <label>Inspection Notes <span class="required">*</span></label>
+          <textarea id="inspectNotes" rows="4" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Enter inspection findings, quality assessment, issues detected..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="OSCM.closeInspectModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="OSCM.saveInspection()">Complete Inspection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSIFICATION MODAL -->
+  <div class="modal-overlay" id="classifyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="classModalTitle">Classification & Segregation</h3>
+        <button class="modal-close" onclick="OSCM.closeClassifyModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="classBatchId">
+
+        <div style="margin-bottom:16px">
+          <h4 style="font-size:14px;font-weight:700;margin-bottom:8px">📊 Material Classification (%)</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+            <div><label style="font-size:12px;color:var(--success)">Refurbishable %</label><input type="number" id="classRefurb" class="no-icon" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="%"></div>
+            <div><label style="font-size:12px;color:var(--info)">Reusable Parts %</label><input type="number" id="classReuse" class="no-icon" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="%"></div>
+            <div><label style="font-size:12px;color:var(--gray-500)">Scrap %</label><input type="number" id="classScrap" class="no-icon" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="%"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size:14px;font-weight:700;margin-bottom:8px">🧱 Material Segregation (kg)</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label style="font-size:12px;color:var(--gray-500)">Copper</label><input type="number" id="seg_Copper" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="kg"></div>
+            <div><label style="font-size:12px;color:var(--gray-500)">Aluminium</label><input type="number" id="seg_Aluminium" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="kg"></div>
+            <div><label style="font-size:12px;color:var(--gray-500)">Plastic</label><input type="number" id="seg_Plastic" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="kg"></div>
+            <div><label style="font-size:12px;color:var(--gray-500)">Wires</label><input type="number" id="seg_Wires" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="kg"></div>
+            <div><label style="font-size:12px;color:var(--gray-500)">PCB Boards</label><input type="number" id="seg_PCBBoards" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="kg"></div>
+            <div><label style="font-size:12px;color:var(--gray-500)">Steel</label><input type="number" id="seg_Steel" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="kg"></div>
+          </div>
+          <div style="margin-top:8px">
+            <label style="font-size:12px;color:var(--gray-500)">Other Materials</label>
+            <input type="number" id="seg_OtherMaterials" style="width:100%;padding:8px;border:2px solid var(--gray-200);border-radius:6px;font-size:13px" placeholder="kg">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="OSCM.closeClassifyModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="OSCM.saveClassification()">Save Classification</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      if (!sessionStorage.getItem('oscm_session')) {
+        window.location.href = '../login.html';
+      }
+    })();
+  </script>
+</body>
+</html>

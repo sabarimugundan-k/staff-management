@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin · Green Era Recyclers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231a1a2e'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='16' font-weight='bold'>SA</text></svg>">
+  <script src="../js/app.js" defer></script>
+</head>
+<body>
+  <div id="notifContainer" class="notif-container"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <h2>Green Era</h2>
+        <span>Super Admin Panel</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Executive</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" data-page="analytics">
+          <span class="nav-icon">📈</span> Company Analytics
+        </div>
+        <div class="nav-item" data-page="department">
+          <span class="nav-icon">🏢</span> Department Analytics
+        </div>
+        <div class="nav-item" data-page="reports">
+          <span class="nav-icon">📄</span> Report Center
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Management</div>
+        <div class="nav-item" data-page="users">
+          <span class="nav-icon">👥</span> User Management
+          <span class="nav-badge success" id="userCountBadge">7</span>
+        </div>
+        <div class="nav-item" data-page="kpi">
+          <span class="nav-icon">🎯</span> KPI Management
+          <span class="nav-badge warning" id="kpiCountBadge">8</span>
+        </div>
+        <div class="nav-item" data-page="compliance">
+          <span class="nav-icon">📋</span> Compliance
+          <span class="nav-badge" id="compCountBadge">2</span>
+        </div>
+        <div class="nav-item" data-page="finance">
+          <span class="nav-icon">💰</span> Financial Approvals
+          <span class="nav-badge" id="financeCountBadge">5</span>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar"><span class="admin-avatar-initials">MG</span></div>
+        <div class="admin-info">
+          <div class="admin-name">Marcus Green</div>
+          <div class="admin-role">Super Admin</div>
+        </div>
+        <button class="admin-logout" title="Logout">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2 id="pageTitle" style="font-size:18px;font-weight:700">Dashboard</h2>
+      </div>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search modules, users, reports..." id="globalSearch" onkeyup="if(event.key==='Enter')App.notify.info('Search: '+this.value)">
+      </div>
+      <div class="header-right">
+        <button class="header-btn" onclick="App.notify.info('No new notifications')">
+          🔔 <span class="notif-count">0</span>
+        </button>
+        <button class="header-btn" onclick="App.notify.warning('Clear all filters?')">⚙</button>
+        <button class="header-btn" onclick="App.notify.success('Dashboard refreshed')">🔄</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- ======================== -->
+      <!-- DASHBOARD PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Executive Dashboard</h1>
+            <div class="breadcrumb">Home / <a href="#">Dashboard</a></div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="App.notify.success('Dashboard exported as PDF')">📥 Export</button>
+            <button class="btn btn-primary btn-sm" onclick="App.notify.success('Dashboard refreshed');App.renderDashboard()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- Stats Row 1 -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Total Leads</div>
+              <div class="stat-card-icon green">📊</div>
+            </div>
+            <div class="stat-card-value" id="statTotalLeads">0</div>
+            <div class="stat-card-change up">↑ 12.4% <span class="stat-card-sub">vs last month</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Active Leads</div>
+              <div class="stat-card-icon blue">📈</div>
+            </div>
+            <div class="stat-card-value" id="statActiveLeads">0</div>
+            <div class="stat-card-change up">↑ 8.2% <span class="stat-card-sub">conversion rate</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Closed Deals</div>
+              <div class="stat-card-icon yellow">🏆</div>
+            </div>
+            <div class="stat-card-value" id="statClosedDeals">0</div>
+            <div class="stat-card-change up">↑ 15.3% <span class="stat-card-sub">this quarter</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Total Waste Intake</div>
+              <div class="stat-card-icon green">♻️</div>
+            </div>
+            <div class="stat-card-value" id="statWasteIntake">0</div>
+            <div class="stat-card-change up">↑ 5.7% <span class="stat-card-sub">tons processed</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Refurbishment Assets</div>
+              <div class="stat-card-icon purple">🔄</div>
+            </div>
+            <div class="stat-card-value" id="statRefurbAssets">0</div>
+            <div class="stat-card-change up">↑ 9.1% <span class="stat-card-sub">units completed</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Revenue Overview</div>
+              <div class="stat-card-icon blue">💰</div>
+            </div>
+            <div class="stat-card-value" id="statRevenue">$0</div>
+            <div class="stat-card-change up" id="statRevenueGrowth">+0%</div>
+          </div>
+        </div>
+
+        <!-- Stats Row 2 -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Department Performance</div>
+              <div class="stat-card-icon green">🏢</div>
+            </div>
+            <div class="stat-card-value" id="statDeptPerf">0%</div>
+            <div class="stat-card-change up">↑ 3.2% <span class="stat-card-sub">avg KPI score</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Pending Compliance</div>
+              <div class="stat-card-icon red">📋</div>
+            </div>
+            <div class="stat-card-value" id="statPendingCompliance">0</div>
+            <div class="stat-card-change down">⚠ <span class="stat-card-sub">tasks need attention</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Pending Payments</div>
+              <div class="stat-card-icon yellow">💰</div>
+            </div>
+            <div class="stat-card-value" id="statPendingPayments">$0</div>
+            <div class="stat-card-change down"><span class="stat-card-sub">awaiting approval</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Inventory Overview</div>
+              <div class="stat-card-icon purple">📦</div>
+            </div>
+            <div class="stat-card-value">15,420</div>
+            <div class="stat-card-change up">↑ 2.1% <span class="stat-card-sub">total items</span></div>
+          </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Revenue Trend (2026 vs 2025)</div>
+              <div class="chart-card-actions"><select><option>Last 6 Months</option><option>Last Year</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="revenueChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Waste Intake Breakdown (Pie Chart)</div>
+              <div class="chart-card-actions"><select><option>Total</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="wasteChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Department KPI Performance (Bar Graph)</div>
+              <div class="chart-card-actions"><select><option>Bar View</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="deptPerfChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Lead Pipeline (Bar Graph)</div>
+              <div class="chart-card-actions"><select><option>Current</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="leadPipelineChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Charts Row 3 -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Inventory Distribution (Pie Chart)</div>
+              <div class="chart-card-actions"><select><option>By Category</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="inventoryChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">KPI Overview</div>
+              <div class="chart-card-actions"></div>
+            </div>
+            <div class="table-container" style="box-shadow:none;border:none">
+              <table class="data-table" style="font-size:13px">
+                <thead><tr><th>KPI</th><th>Dept</th><th>Assignee</th><th>Progress</th><th>Bar</th><th>Status</th></tr></thead>
+                <tbody id="kpiOverviewTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Row -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">Pending Compliance Tasks</div>
+              <button class="info-card-link" onclick="App.navigate('compliance')">View All →</button>
+            </div>
+            <div class="timeline" id="pendingCompList"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">Pending Payments</div>
+              <button class="info-card-link" onclick="App.navigate('finance')">View All →</button>
+            </div>
+            <div id="pendingPayList"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">Recent Activity</div>
+              <button class="info-card-link">Refresh</button>
+            </div>
+            <div id="recentActivity"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- USERS PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-users" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>User Management</h1>
+            <div class="breadcrumb">Home / <a href="#" onclick="App.navigate('dashboard')">Dashboard</a> / User Management</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Only Super Admin can create, edit, activate, or deactivate users</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="App.openUserModal(null)">➕ Create New User</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input type="text" placeholder="Search users..." onkeyup="App.renderUsers()">
+              <select><option>All Departments</option><option>Operations</option><option>Sales</option><option>Finance</option><option>Compliance</option><option>Logistics</option><option>HR</option></select>
+              <select><option>All Status</option><option>Active</option><option>Inactive</option></select>
+            </div>
+            <div class="table-toolbar-right">
+              <button class="btn btn-secondary btn-sm" onclick="App.renderUsers()">🔄 Refresh</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>User</th><th>Role</th><th>Department</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="userCount">0</strong> users</div>
+            <div class="pagination-btns">
+              <button class="pagination-btn active">1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- KPI PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-kpi" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>KPI Management</h1>
+            <div class="breadcrumb">Home / <a href="#" onclick="App.navigate('dashboard')">Dashboard</a> / KPI Management</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Only Super Admin can assign and manage KPIs across departments</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="App.openKPIModal(null)">➕ Assign New KPI</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <label>Department:</label>
+          <select><option>All</option><option>Operations</option><option>Sales</option><option>Finance</option><option>Compliance</option><option>Logistics</option></select>
+          <label>Status:</label>
+          <select><option>All</option><option>On Track</option><option>At Risk</option></select>
+          <label>Period:</label>
+          <select><option>All</option><option>Monthly</option><option>Quarterly</option><option>Weekly</option></select>
+          <button class="btn-clear">✕ Clear</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>KPI Name</th><th>Department</th><th>Assignee</th><th>Period</th><th>Weight</th><th>Target</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="kpiTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- COMPLIANCE PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-compliance" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Compliance Management</h1>
+            <div class="breadcrumb">Home / <a href="#" onclick="App.navigate('dashboard')">Dashboard</a> / Compliance</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Only Super Admin can create compliance tasks and track regulatory requirements</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="App.openComplianceModal(null)">➕ Create Compliance Task</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <label>Status:</label>
+          <select><option>All</option><option>Pending</option><option>In Progress</option><option>Completed</option><option>Overdue</option></select>
+          <label>Priority:</label>
+          <select><option>All</option><option>Critical</option><option>High</option><option>Medium</option></select>
+          <label>Department:</label>
+          <select><option>All</option><option>Operations</option><option>Compliance</option><option>Logistics</option><option>IT</option></select>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Task</th><th>Department</th><th>Assignee</th><th>Due Date</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="complianceTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="compCount">0</strong> tasks</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- FINANCE PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-finance" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Financial Approval Center</h1>
+            <div class="breadcrumb">Home / <a href="#" onclick="App.navigate('dashboard')">Dashboard</a> / Financial Approvals</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Only Super Admin can approve or reject financial transactions</p>
+          </div>
+        </div>
+        <div class="finance-summary">
+          <div class="finance-stat">
+            <div class="finance-stat-label">Pending Approvals</div>
+            <div class="finance-stat-value" id="financePending">0</div>
+          </div>
+          <div class="finance-stat">
+            <div class="finance-stat-label">Pending Amount</div>
+            <div class="finance-stat-value positive" id="financePendingAmount">$0</div>
+          </div>
+          <div class="finance-stat">
+            <div class="finance-stat-label">Approved This Month</div>
+            <div class="finance-stat-value positive" id="financeApprovedAmount">$0</div>
+          </div>
+          <div class="finance-stat">
+            <div class="finance-stat-label">Rejected This Month</div>
+            <div class="finance-stat-value negative" id="financeRejectedAmount">$0</div>
+          </div>
+        </div>
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input type="text" placeholder="Search vendor..." onkeyup="App.renderFinance()">
+              <select><option>All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+              <select><option>All Departments</option><option>Operations</option><option>Logistics</option><option>Finance</option><option>Admin</option><option>IT</option></select>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Vendor</th><th>Category</th><th>Department</th><th>Amount</th><th>Submitted</th><th>Submitted By</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="financeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- ANALYTICS PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-analytics" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Company Analytics</h1>
+            <div class="breadcrumb">Home / <a href="#" onclick="App.navigate('dashboard')">Dashboard</a> / Company Analytics</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="App.notify.success('Analytics report exported')">📥 Export Report</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Total Revenue</div>
+              <div class="stat-card-icon green">💰</div>
+            </div>
+            <div class="stat-card-value" id="analyticsTotalRevenue">$0</div>
+            <div class="stat-card-change up" id="analyticsRevenueTarget">Target: $0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Revenue Growth</div>
+              <div class="stat-card-icon blue">📈</div>
+            </div>
+            <div class="stat-card-value" id="analyticsGrowth">0%</div>
+            <div class="stat-card-change up" id="analyticsYoY">0% YoY</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Lead Performance</div>
+              <div class="stat-card-icon yellow">📊</div>
+            </div>
+            <div class="stat-card-value" id="analyticsTotalLeads">0</div>
+            <div class="stat-card-change up"><span id="analyticsActiveLeads">0</span> active · <span id="analyticsConversion">0%</span> conversion</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Waste Processing</div>
+              <div class="stat-card-icon purple">♻️</div>
+            </div>
+            <div class="stat-card-value" id="analyticsWasteTotal">0</div>
+            <div class="stat-card-change up"><span id="analyticsRecycled">0%</span> recycled rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-title">Refurbishment</div>
+              <div class="stat-card-icon green">🔄</div>
+            </div>
+            <div class="stat-card-value" id="analyticsRefurbTotal">0</div>
+            <div class="stat-card-change up"><span id="analyticsRefurbCompleted">0</span> completed · <span id="analyticsQuality">0%</span> quality</div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Revenue vs Target</div>
+              <div class="chart-card-actions"><select><option>Monthly</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="analyticsRevenueChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Lead Generation & Conversion</div>
+              <div class="chart-card-actions"><select><option>Monthly</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="analyticsLeadChart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Waste Composition</div>
+            </div>
+            <div class="chart-container"><canvas id="analyticsWasteChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Refurbishment Output Trend</div>
+              <div class="chart-card-actions"><select><option>Monthly</option></select></div>
+            </div>
+            <div class="chart-container"><canvas id="analyticsRefurbChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- DEPARTMENT PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-department" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Department Analytics</h1>
+            <div class="breadcrumb">Home / <a href="#" onclick="App.navigate('dashboard')">Dashboard</a> / Department Analytics</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="App.notify.success('Department report generated')">📊 Generate Report</button>
+          </div>
+        </div>
+
+        <div class="chart-card mb-3">
+          <div class="chart-card-header">
+            <div class="chart-card-title">Department Comparison</div>
+          </div>
+          <div class="chart-container"><canvas id="deptComparisonChart"></canvas></div>
+        </div>
+
+        <div class="dept-grid" id="deptGrid"></div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- REPORTS PAGE -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-reports" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>Report Center</h1>
+            <div class="breadcrumb">Home / <a href="#" onclick="App.navigate('dashboard')">Dashboard</a> / Reports</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Generate, preview, and export executive reports across all modules</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="App.notify.info('Custom report builder opened')">📝 Custom Report</button>
+            <button class="btn btn-secondary" onclick="App.notify.success('All reports refreshed')">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <label>Category:</label>
+          <select><option>All Reports</option><option>Executive</option><option>Financial</option><option>Operations</option><option>Compliance</option><option>Sales</option></select>
+          <label>Date Range:</label>
+          <div class="filter-date">
+            <input type="date" value="2026-01-01">
+            <span>to</span>
+            <input type="date" value="2026-06-09">
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="App.notify.info('Filters applied')">Apply Filters</button>
+        </div>
+
+        <div class="report-grid" id="reportGrid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- USER MODAL -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="userModalTitle">Create New User</h3>
+        <button class="modal-close" onclick="App.closeUserModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="userId">
+        <div class="form-group">
+          <label>Full Name <span class="required">*</span></label>
+          <div class="input-wrapper"><input type="text" id="userName" placeholder="Enter full name" required></div>
+        </div>
+        <div class="form-group">
+          <label>Email Address <span class="required">*</span></label>
+          <div class="input-wrapper"><input type="email" id="userEmail" placeholder="email@greenrecyclers.com" required></div>
+        </div>
+        <div class="form-group">
+          <label>Password <span class="required">*</span></label>
+          <div class="input-wrapper"><input type="password" id="userPassword" placeholder="Enter password (min 6 chars)" required></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Role <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <select id="userRole"><option value="">Select role</option><option value="HR">HR</option><option value="BD">Business Development</option><option value="COMPLIANCE">Compliance</option><option value="ACCOUNTS">Accounts</option><option value="OSCM">OSCM</option><option value="REFURB">Refurbishment</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Department <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <select id="userDept"><option value="">Select department</option><option value="HR">HR</option><option value="BD">Business Development</option><option value="COMPLIANCE">Compliance</option><option value="ACCOUNTS">Accounts</option><option value="OSCM">OSCM</option><option value="REFURB">Refurbishment</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <div class="input-wrapper"><input type="text" id="userPhone" placeholder="+1 555-0000"></div>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <div class="input-wrapper">
+            <select id="userStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="App.closeUserModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveUser()">Save User</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI MODAL -->
+  <div class="modal-overlay" id="kpiModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="kpiModalTitle">Assign New KPI</h3>
+        <button class="modal-close" onclick="App.closeKPIModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="kpiId">
+        <div class="form-group">
+          <label>KPI Name <span class="required">*</span></label>
+          <div class="input-wrapper"><input type="text" id="kpiName" placeholder="e.g. Monthly Lead Target" required></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Department <span class="required">*</span></label>
+            <div class="input-wrapper"><select id="kpiDept"><option value="">Select</option><option>Operations</option><option>Sales</option><option>Finance</option><option>Compliance</option><option>Logistics</option><option>HR</option></select></div>
+          </div>
+          <div class="form-group">
+            <label>Period</label>
+            <div class="input-wrapper"><select id="kpiPeriod"><option>Monthly</option><option>Quarterly</option><option>Weekly</option><option>Yearly</option></select></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Target Value <span class="required">*</span></label>
+            <div class="input-wrapper"><input type="number" id="kpiTarget" placeholder="Target" required></div>
+          </div>
+          <div class="form-group">
+            <label>Actual Value</label>
+            <div class="input-wrapper"><input type="number" id="kpiActual" placeholder="Current" value="0"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Unit <span class="required">*</span></label>
+            <div class="input-wrapper"><input type="text" id="kpiUnit" placeholder="e.g. leads, %, tons" required></div>
+          </div>
+          <div class="form-group">
+            <label>Weight</label>
+            <div class="input-wrapper"><select id="kpiWeight"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Assignee <span class="required">*</span></label>
+          <div class="input-wrapper"><input type="text" id="kpiAssignee" placeholder="Full name of assignee" required></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="App.closeKPIModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveKPI()">Save KPI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLIANCE MODAL -->
+  <div class="modal-overlay" id="complianceModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="compModalTitle">Create Compliance Task</h3>
+        <button class="modal-close" onclick="App.closeComplianceModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="compId">
+        <div class="form-group">
+          <label>Task Title <span class="required">*</span></label>
+          <div class="input-wrapper"><input type="text" id="compTitle" placeholder="e.g. EPA Waste Audit" required></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Department <span class="required">*</span></label>
+            <div class="input-wrapper"><select id="compDept"><option value="">Select</option><option>Operations</option><option>Compliance</option><option>Logistics</option><option>IT</option><option>Sales</option><option>Finance</option></select></div>
+          </div>
+          <div class="form-group">
+            <label>Assignee <span class="required">*</span></label>
+            <div class="input-wrapper"><input type="text" id="compAssignee" placeholder="Assignee name" required></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Due Date <span class="required">*</span></label>
+            <div class="input-wrapper"><input type="date" id="compDue" required></div>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <div class="input-wrapper"><select id="compPriority"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <div class="input-wrapper"><textarea id="compDesc" rows="3" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Detailed description of the compliance task..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="App.closeComplianceModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveCompliance()">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      if (!sessionStorage.getItem('sa_session')) {
+        window.location.href = '../login.html';
+      }
+    })();
+  </script>
+</body>
+</html>

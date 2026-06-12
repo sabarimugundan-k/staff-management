@@ -15,20 +15,12 @@ const DEPARTMENTS = [
 
 const USERS = [
   { name: 'Admin', email: 'admin@greenrecyclers.com', password: 'Admin@123', role: 'SUPER_ADMIN', department: 'SA', employeeId: 'SA-001' },
-  { name: 'HR Manager', email: 'hr@greenrecyclers.com', password: 'HR@Green2026', role: 'HR', department: 'HR', employeeId: 'HR-001' },
-  { name: 'Sarah Johnson', email: 'sarah@greenrecyclers.com', password: 'Sarah@123', role: 'BD', department: 'BD', employeeId: 'BD-001' },
-  { name: 'James Williams', email: 'james@greenrecyclers.com', password: 'James@123', role: 'BD', department: 'BD', employeeId: 'BD-002' },
-  { name: 'Emma Davis', email: 'emma@greenrecyclers.com', password: 'Emma@123', role: 'BD', department: 'BD', employeeId: 'BD-003' },
-  { name: 'Michael Brown', email: 'michael@greenrecyclers.com', password: 'Michael@123', role: 'BD', department: 'BD', employeeId: 'BD-004' },
-  { name: 'Sophia Miller', email: 'sophia@greenrecyclers.com', password: 'Sophia@123', role: 'BD', department: 'BD', employeeId: 'BD-005' },
-  { name: 'Daniel Wilson', email: 'daniel@greenrecyclers.com', password: 'Daniel@123', role: 'BD', department: 'BD', employeeId: 'BD-006' },
-  { name: 'Olivia Taylor', email: 'olivia@greenrecyclers.com', password: 'Olivia@123', role: 'BD', department: 'BD', employeeId: 'BD-007' },
-  { name: 'William Anderson', email: 'william@greenrecyclers.com', password: 'William@123', role: 'BD', department: 'BD', employeeId: 'BD-008' },
-  { name: 'Carol Martinez', email: 'carol@greenrecyclers.com', password: 'Carol@123', role: 'COMPLIANCE', department: 'COMPLIANCE', employeeId: 'COMP-001' },
-  { name: 'Robert Thomas', email: 'robert@greenrecyclers.com', password: 'Robert@123', role: 'COMPLIANCE', department: 'COMPLIANCE', employeeId: 'COMP-002' },
-  { name: 'David Clark', email: 'david@greenrecyclers.com', password: 'David@123', role: 'ACCOUNTS', department: 'ACCOUNTS', employeeId: 'ACC-001' },
-  { name: 'Alice Green', email: 'alice@greenrecyclers.com', password: 'Alice@123', role: 'OSCM', department: 'OSCM', employeeId: 'OSCM-001' },
-  { name: 'Refurb Manager', email: 'ref@greenrecyclers.com', password: 'Ref@Green2026', role: 'REFURB', department: 'REFURB', employeeId: 'REF-001' },
+  { name: 'Grace Kim', email: 'hr@greenrecyclers.com', password: 'HR@Green2026', role: 'HR', department: 'HR', employeeId: 'HR-001' },
+  { name: 'Sarah Mitchell', email: 'bd@greenrecyclers.com', password: 'BD@Green2026', role: 'BD', department: 'BD', employeeId: 'BD-001' },
+  { name: 'Carol Davis', email: 'compliance@greenrecyclers.com', password: 'Compliance@2026', role: 'COMPLIANCE', department: 'COMPLIANCE', employeeId: 'COMP-001' },
+  { name: 'David Lee', email: 'accounts@greenrecyclers.com', password: 'Accounts@2026', role: 'ACCOUNTS', department: 'ACCOUNTS', employeeId: 'ACC-001' },
+  { name: 'Alice Johnson', email: 'oscm@greenrecyclers.com', password: 'OSCM@Green2026', role: 'OSCM', department: 'OSCM', employeeId: 'OSCM-001' },
+  { name: 'Michael Chen', email: 'refurb@greenrecyclers.com', password: 'Refurb@2026', role: 'REFURB', department: 'REFURB', employeeId: 'REF-001' },
 ];
 
 const seedDatabase = async () => {

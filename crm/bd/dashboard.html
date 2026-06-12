@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BD · Green Era Recyclers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23ea580c'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-weight='bold'>BD</text></svg>">
+  <script src="../js/bd.js" defer></script>
+  <style>
+    .kpi-card { background: white; border-radius: var(--radius); padding: 20px; border: 1px solid var(--gray-100); box-shadow: var(--shadow-sm); }
+    .kpi-card-value { font-size: 28px; font-weight: 800; color: var(--gray-900); }
+    .kpi-card-label { font-size: 13px; color: var(--gray-500); margin-bottom: 8px; }
+    .workflow-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--gray-500); }
+    .workflow-legend span { display: flex; align-items: center; gap: 4px; }
+    .workflow-legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div id="notifContainer" class="notif-container"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" style="background:linear-gradient(135deg,#ea580c,#c2410c)">
+        <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <h2>Green Era</h2>
+        <span>BD Executive</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">My Dashboard</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> My Dashboard
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Pipeline</div>
+        <div class="nav-item" data-page="leads">
+          <span class="nav-icon">📋</span> My Leads
+          <span class="nav-badge success" id="leadBadge">0</span>
+        </div>
+        <div class="nav-item" data-page="proposals">
+          <span class="nav-icon">📄</span> Proposals
+          <span class="nav-badge warning" id="propBadge">0</span>
+        </div>
+        <div class="nav-item" data-page="contracts">
+          <span class="nav-icon">📝</span> Contracts
+          <span class="nav-badge" id="contractBadge">0</span>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar" style="background:linear-gradient(135deg,#ea580c,#c2410c)"><span class="admin-avatar-initials">XX</span></div>
+        <div class="admin-info">
+          <div class="admin-name">Executive Name</div>
+          <div class="admin-role">BD Executive</div>
+        </div>
+        <button class="admin-logout" title="Logout">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2 id="pageTitle" style="font-size:18px;font-weight:700;color:#431407">My Dashboard</h2>
+      </div>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search my leads..." id="globalSearch" onkeyup="if(event.key==='Enter')BD.notify.info('Searching: '+this.value)">
+      </div>
+      <div class="header-right">
+        <button class="header-btn" onclick="BD.notify.info('No new notifications')">🔔</button>
+        <button class="header-btn" onclick="BD.renderCurrentPage()">🔄</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- ======================== -->
+      <!-- DASHBOARD -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>My Dashboard</h1>
+            <div class="breadcrumb">BD / My Dashboard</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Your leads, proposals, deals, and KPI progress at a glance</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="BD.openCreateLeadModal()">➕ Create New Lead</button>
+            <button class="btn btn-secondary btn-sm" onclick="BD.renderDashboard()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="stats-grid">
+          <div class="stat-card" style="border-left:4px solid #0d7a3e">
+            <div class="stat-card-header"><div class="stat-card-title">My Leads</div><div class="stat-card-icon green">📋</div></div>
+            <div class="stat-card-value" id="bdMyLeads">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Total leads created</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #2563eb">
+            <div class="stat-card-header"><div class="stat-card-title">Site Visits</div><div class="stat-card-icon blue">🔍</div></div>
+            <div class="stat-card-value" id="bdSiteVisits">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Completed visits</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #7c3aed">
+            <div class="stat-card-header"><div class="stat-card-title">Proposals Sent</div><div class="stat-card-icon purple">📄</div></div>
+            <div class="stat-card-value" id="bdProposalsSent">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Proposals delivered</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #f59e0b">
+            <div class="stat-card-header"><div class="stat-card-title">Deals Closed</div><div class="stat-card-icon yellow">🏆</div></div>
+            <div class="stat-card-value" id="bdDealsClosed">0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Won deals</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #dc2626">
+            <div class="stat-card-header"><div class="stat-card-title">Conversion Rate</div><div class="stat-card-icon red">📈</div></div>
+            <div class="stat-card-value" id="bdConversionRate">0%</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Lead-to-close rate</span></div>
+          </div>
+          <div class="stat-card" style="border-left:4px solid #0d7a3e">
+            <div class="stat-card-header"><div class="stat-card-title">Contract Value</div><div class="stat-card-icon green">💰</div></div>
+            <div class="stat-card-value" id="bdContractValue">$0</div>
+            <div class="stat-card-change up"><span class="stat-card-sub">Total closed value</span></div>
+          </div>
+        </div>
+
+        <!-- KPI Progress -->
+        <div class="info-card mb-3">
+          <div class="info-card-header">
+            <div class="info-card-title" style="font-size:16px">🎯 My KPI Progress</div>
+            <span style="font-size:12px;color:var(--gray-500)">Monthly Targets</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:8px">
+            <div id="kpiLeadsGen"></div>
+            <div id="kpiSiteVisits"></div>
+            <div id="kpiProposals"></div>
+            <div id="kpiDealsClosed"></div>
+            <div id="kpiContractVal"></div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">KPI Achievement</div>
+            </div>
+            <div class="chart-container"><canvas id="bdKpiRadarChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">Lead Sources</div>
+            </div>
+            <div class="chart-container"><canvas id="bdLeadSourceChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Pipeline & Recent -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">📊 Workflow Pipeline</div>
+              <button class="info-card-link" onclick="BD.navigate('leads')">Manage Leads →</button>
+            </div>
+            <div id="bdPipelineSummary"></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-header">
+              <div class="info-card-title">📋 Recent Leads</div>
+              <button class="info-card-link" onclick="BD.openCreateLeadModal()">+ New Lead</button>
+            </div>
+            <div id="bdRecentLeads"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">📈 Monthly Lead Trend</div>
+            </div>
+            <div class="chart-container"><canvas id="bdTrendChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- LEADS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-leads" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>My Leads</h1>
+            <div class="breadcrumb">BD / <a href="#" onclick="BD.navigate('dashboard')">Dashboard</a> / My Leads</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Full workflow: Create → Contact → Visit → Assess → Propose → Close → OSCM</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="BD.openCreateLeadModal()">➕ Create New Lead</button>
+          </div>
+        </div>
+
+        <div class="workflow-legend mb-2">
+          <span><span class="dot" style="background:#0d7a3e"></span> Lead Created</span>
+          <span><span class="dot" style="background:#2563eb"></span> Customer Contacted</span>
+          <span><span class="dot" style="background:#f59e0b"></span> Site Visit</span>
+          <span><span class="dot" style="background:#7c3aed"></span> Material Assessment</span>
+          <span><span class="dot" style="background:#ea580c"></span> Proposal</span>
+          <span><span class="dot" style="background:#16a34a"></span> Deal Closed</span>
+          <span><span class="dot" style="background:#06b6d4"></span> Contract → OSCM</span>
+        </div>
+
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input type="text" placeholder="Search leads..." onkeyup="BD.renderLeads()">
+              <select><option>All Status</option><option>Lead Created</option><option>Customer Contacted</option><option>Site Visit Scheduled</option><option>Deal Closed</option></select>
+            </div>
+            <div class="table-toolbar-right">
+              <button class="btn btn-secondary btn-sm" onclick="BD.renderLeads()">🔄 Refresh</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Lead ID</th><th>Customer</th><th>Contact</th><th>Source</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="bdLeadsTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="bdLeadsCount">0</strong> leads</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- PROPOSALS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-proposals" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>My Proposals</h1>
+            <div class="breadcrumb">BD / <a href="#" onclick="BD.navigate('dashboard')">Dashboard</a> / Proposals</div>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Proposal #</th><th>Customer</th><th>Date</th><th>Est. Value</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>
+            <tbody id="bdProposalsTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="bdProposalsCount">0</strong> proposals</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== -->
+      <!-- CONTRACTS -->
+      <!-- ======================== -->
+      <div class="page-section" id="page-contracts" style="display:none">
+        <div class="page-header">
+          <div>
+            <h1>My Contracts</h1>
+            <div class="breadcrumb">BD / <a href="#" onclick="BD.navigate('dashboard')">Dashboard</a> / Contracts</div>
+            <p style="font-size:14px;color:var(--gray-500);margin-top:4px">Review contracts and forward to OSCM for fulfillment</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Contract #</th><th>Customer</th><th>Date</th><th>Value</th><th>Signed</th><th>OSCM Status</th><th>Action</th></tr></thead>
+            <tbody id="bdContractsTableBody"></tbody>
+          </table>
+          <div class="table-pagination">
+            <div class="pagination-info">Showing <strong id="bdContractsCount">0</strong> contracts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== -->
+  <!-- LEAD DETAIL MODAL -->
+  <!-- ======================== -->
+  <div class="modal-overlay" id="leadModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="leadModalTitle">Lead Details</h3>
+        <button class="modal-close" onclick="BD.closeLeadModal()">✕</button>
+      </div>
+      <div class="modal-body" id="leadModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="BD.closeLeadModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== -->
+  <!-- CREATE LEAD MODAL -->
+  <!-- ======================== -->
+  <div class="modal-overlay" id="createLeadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="leadFormTitle">Create New Lead</h3>
+        <button class="modal-close" onclick="BD.closeCreateLeadModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="createLeadForm">
+          <div class="form-group">
+            <label>Customer Name <span class="required">*</span></label>
+            <div class="input-wrapper no-icon"><input type="text" id="newLeadName" placeholder="Full name" required></div>
+          </div>
+          <div class="form-group">
+            <label>Company Name <span class="required">*</span></label>
+            <div class="input-wrapper no-icon"><input type="text" id="newLeadCompany" placeholder="Company name" required></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group">
+              <label>Contact Number <span class="required">*</span></label>
+              <div class="input-wrapper no-icon"><input type="text" id="newLeadPhone" placeholder="+1 555-0000" required></div>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <div class="input-wrapper no-icon"><input type="email" id="newLeadEmail" placeholder="email@company.com"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <div class="input-wrapper no-icon"><input type="text" id="newLeadAddress" placeholder="Full address"></div>
+          </div>
+          <div class="form-group">
+            <label>Lead Source</label>
+            <div class="input-wrapper no-icon">
+              <select id="newLeadSource"><option>Website</option><option>Referral</option><option>Tender</option><option>Partner Referral</option><option>Conference</option><option>Cold Call</option><option>Other</option></select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="BD.closeCreateLeadModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="BD.saveNewLead()">Create Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== -->
+  <!-- MATERIAL ASSESSMENT MODAL -->
+  <!-- ======================== -->
+  <div class="modal-overlay" id="materialModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="matModalTitle">Material Assessment</h3>
+        <button class="modal-close" onclick="BD.closeMaterialModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="matLeadId">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Material Category</label>
+            <div class="input-wrapper no-icon"><select id="matCategory"><option value="">Select</option><option>E-Waste</option><option>Metals</option><option>Plastics</option><option>Paper</option><option>Glass</option><option>Batteries</option><option>Mixed Waste</option><option>Construction</option></select></div>
+          </div>
+          <div class="form-group">
+            <label>Device Type</label>
+            <div class="input-wrapper no-icon"><input type="text" id="matDeviceType" placeholder="e.g. Mixed Electronics"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Quantity (units)</label>
+            <div class="input-wrapper no-icon"><input type="number" id="matQty" placeholder="0"></div>
+          </div>
+          <div class="form-group">
+            <label>Estimated Weight (kg)</label>
+            <div class="input-wrapper no-icon"><input type="number" id="matWeight" placeholder="0"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Refurbishable %</label>
+            <div class="input-wrapper no-icon"><input type="number" id="matRefurbPct" placeholder="0" min="0" max="100"></div>
+          </div>
+          <div class="form-group">
+            <label>Reusable %</label>
+            <div class="input-wrapper no-icon"><input type="number" id="matReusePct" placeholder="0" min="0" max="100"></div>
+          </div>
+          <div class="form-group">
+            <label>Scrap %</label>
+            <div class="input-wrapper no-icon"><input type="number" id="matScrapPct" placeholder="0" min="0" max="100"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="BD.closeMaterialModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="BD.saveMaterial()">Save Assessment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== -->
+  <!-- PROPOSAL MODAL -->
+  <!-- ======================== -->
+  <div class="modal-overlay" id="proposalModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="propModalTitle">Proposal</h3>
+        <button class="modal-close" onclick="BD.closeProposalModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="propLeadId">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Proposal Number</label>
+            <div class="input-wrapper no-icon"><input type="text" id="propNum" placeholder="PROP-2026-001"></div>
+          </div>
+          <div class="form-group">
+            <label>Proposal Date</label>
+            <div class="input-wrapper no-icon"><input type="date" id="propDate"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label>Estimated Material Value ($)</label>
+            <div class="input-wrapper no-icon"><input type="number" id="propValue" placeholder="0"></div>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <div class="input-wrapper no-icon"><select id="propStatus"><option>Draft</option><option>Submitted</option><option>Under Review</option><option>Accepted</option><option>Rejected</option></select></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <div class="input-wrapper no-icon"><textarea id="propNotes" rows="3" style="width:100%;padding:12px;border:2px solid var(--gray-200);border-radius:8px;font-size:14px;resize:vertical" placeholder="Proposal terms, conditions, notes..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="BD.closeProposalModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="BD.saveProposal()">Save Proposal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      if (!sessionStorage.getItem('bd_session')) {
+        window.location.href = '../login.html';
+      }
+    })();
+  </script>
+</body>
+</html>
